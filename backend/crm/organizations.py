@@ -8,7 +8,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import clock
 from backend.db import connection, contacts, deals, organizations
-from backend.crm.common import Name, OptionalText, get_or_404
+from backend.crm.common import Name, OptionalText, get_or_404, refuse_nulls
 from backend.crm.deals import Deal, list_deals
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -95,6 +95,7 @@ def get_organization(org_id: int, conn: Connection = Depends(connection)):
 def update_organization(org_id: int, body: OrganizationPatch, conn: Connection = Depends(connection)):
     get_or_404(conn, organizations, org_id, "Organization")
     changes = body.model_dump(exclude_unset=True)
+    refuse_nulls(changes, "name")
     if changes:
         conn.execute(update(organizations).where(organizations.c.id == org_id).values(**changes))
     return get_or_404(conn, organizations, org_id, "Organization")

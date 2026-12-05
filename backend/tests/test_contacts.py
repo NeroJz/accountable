@@ -78,3 +78,9 @@ def test_delete_unlinks_and_removes_orphan_activities(client):
     assert row(db.activities, orphan) is None
     assert row(db.activities, shared)["contact_id"] is None
     assert row(db.activities, shared)["deal_id"] == deal_id
+
+
+def test_null_name_or_status_is_refused(client):
+    contact_id = add_contact()
+    assert client.patch(f"/api/contacts/{contact_id}", json={"name": None}).status_code == 422
+    assert client.patch(f"/api/contacts/{contact_id}", json={"status": None}).status_code == 422

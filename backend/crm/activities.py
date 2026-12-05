@@ -10,7 +10,7 @@ from sqlalchemy import Connection, delete, insert, select, update
 from backend import clock
 from backend.db import activities, connection, contacts, deals
 from backend.crm import stages
-from backend.crm.common import Name, get_or_404, require_link
+from backend.crm.common import Name, get_or_404, refuse_nulls, require_link
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -120,9 +120,7 @@ def create_activity(body: ActivityIn, conn: Connection = Depends(connection)):
 def update_activity(activity_id: int, body: ActivityPatch, conn: Connection = Depends(connection)):
     activity = _editable(conn, activity_id)
     changes = body.model_dump(exclude_unset=True)
-    for required in ("type", "description", "occurred_at", "done"):
-        if required in changes and changes[required] is None:
-            raise HTTPException(422, f"{required} is required")
+    refuse_nulls(changes, "type", "description", "occurred_at", "done")
     _check_links(conn, changes.get("contact_id", activity["contact_id"]), changes.get("deal_id", activity["deal_id"]))
     if changes:
         conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes))

@@ -27,8 +27,8 @@ Your data lives in `data/accountable.db`.
 Following `docs/plan.md`.
 
 - Phase 1, skeleton: done. `npm run dev` serves the app with `/api/health`; `npm test` runs pytest, Vitest and Playwright (installed Chrome).
-- Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 68 pytest tests.
-- Phases 7 to 11, frontend: done. Icon rail and routes, the three tables (search, sort, add, edit, delete with linked-record counts), record pages with timelines and Log activity, the drag-and-drop pipeline (mouse and keyboard, instant totals, rollback on a failed save) and the dashboard with its Today column. 32 Vitest tests.
+- Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 72 pytest tests.
+- Phases 7 to 11, frontend: done. Icon rail and routes, the three tables (search, sort, add, edit, delete with linked-record counts), record pages with timelines and Log activity, the drag-and-drop pipeline (mouse and keyboard, instant totals, rollback on a failed save) and the dashboard with its Today column. 36 Vitest tests.
 - Phase 12, end to end: done. 23 Playwright tests covering every section, the console guard (G5) and persistence. `npm test` is green and was stable over repeated runs.
 
 The MVP is complete against `docs/spec.md`.
@@ -38,6 +38,16 @@ The MVP is complete against `docs/spec.md`.
 Done in Chrome at 1440 and 1280 px wide, with the console open: every section and record page, add, edit and delete, the contact status filter, logging and editing activities, marking follow-ups done, dragging cards by mouse and keyboard, chart tooltips. No console errors or warnings. Each screen was compared by eye with mockup C.
 
 Fixed during the walkthrough: sort headings only reacted to clicks on their text; follow-up checkboxes flickered back until the server replied; deleting a record logged a 404 from its own dialog refreshing; the dashboard donut legend clipped at narrower widths.
+
+## Review findings (against `docs/REVIEW.md`)
+
+Found reviewing the `mvp` branch against main:
+
+1. **Important: a hand-set close date or probability was overwritten on a stage change (Concern 7).** The backend took a value as set by hand only if it differed from the stored one. Marking a deal Won in the edit form and keeping its existing close date saved today's date instead. Fixed: the form now sends probability and close date only when the user changed them, and the backend treats any value sent as set by hand.
+2. **Important: Recent activity on the Dashboard linked to `/deals/null` (D7).** Deleting a deal leaves its stage-change entries linked to the contact only, and the Today column still drew a deal link with no name. Fixed: such entries link to their contact.
+3. **Minor: `null` for a required field gave a 500 instead of a 422.** PATCH with `null` for a contact's name or status, an organization's name, or a deal's probability failed in the database. Fixed: refused with a 422, using one helper shared by every resource.
+
+New tests cover each fix (4 pytest, 4 Vitest). `npm test` is green: 72 pytest, 36 Vitest, 23 Playwright.
 
 ## Notes and deviations
 

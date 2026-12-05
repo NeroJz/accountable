@@ -65,7 +65,8 @@ export function TodayColumn({ data }: { data: Dashboard }) {
             <div>
               {entry.type === 'stage_change' && entry.from_stage && entry.to_stage ? (
                 <>
-                  <Link className="act-title" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+                  {/* A deleted deal leaves its stage changes linked to the contact only. */}
+                  {entry.deal_id ? <Link className="act-title" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link> : <RecordLink entry={entry} />}
                   <p className="cell-tags"><StageBadge stage={entry.from_stage} /> → <StageBadge stage={entry.to_stage} /></p>
                   <p className="w mono">{dateTime(entry.occurred_at)}</p>
                 </>

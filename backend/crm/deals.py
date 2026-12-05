@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, delete, func, insert, select, update
 
@@ -11,7 +11,7 @@ from backend import clock
 from backend.db import activities, connection, contacts, deals, organizations
 from backend.crm import stages
 from backend.crm.activities import Activity, delete_orphan_activities, timeline
-from backend.crm.common import Name, get_or_404, require_link
+from backend.crm.common import Name, get_or_404, refuse_nulls, require_link
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -123,12 +123,12 @@ def renumber(conn: Connection, stage: str) -> None:
 def change_stage(conn: Connection, deal: dict, new_stage: str, changes: dict) -> dict:
     """Apply a stage change to the values being saved (R4, R5, Concern 7) and log it (A4).
 
-    changes holds the values the user is saving; a probability or close date that differs
-    from the stored one was set by hand and wins over the stage's default.
+    changes holds the values the user is saving; a probability or close date in it was set
+    by hand and wins over the stage's default.
     """
-    if changes.get("probability", deal["probability"]) == deal["probability"]:
+    if "probability" not in changes:
         changes["probability"] = stages.PROBABILITY[new_stage]
-    if not stages.is_open(new_stage) and changes.get("close_date", deal["close_date"]) == deal["close_date"]:
+    if not stages.is_open(new_stage) and "close_date" not in changes:
         changes["close_date"] = clock.today()
     changes["furthest_stage"] = stages.furthest_stage(deal["furthest_stage"], new_stage)
     conn.execute(
@@ -176,9 +176,7 @@ def read_deal(deal_id: int, conn: Connection = Depends(connection)):
 def update_deal(deal_id: int, body: DealPatch, conn: Connection = Depends(connection)):
     deal = get_or_404(conn, deals, deal_id, "Deal")
     changes = body.model_dump(exclude_unset=True)
-    for required in ("name", "organization_id", "stage", "value"):
-        if required in changes and changes[required] is None:
-            raise HTTPException(422, f"{required} is required")
+    refuse_nulls(changes, "name", "organization_id", "stage", "value", "probability")
     require_link(conn, organizations, changes.get("organization_id"), "Organization")
     require_link(conn, contacts, changes.get("contact_id"), "Contact")
     new_stage = changes.get("stage", deal["stage"])

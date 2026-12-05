@@ -10,7 +10,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 from backend import clock
 from backend.db import activities, connection, contacts, deals, organizations
 from backend.crm.activities import Activity, delete_orphan_activities, timeline
-from backend.crm.common import Name, OptionalText, get_or_404, require_link
+from backend.crm.common import Name, OptionalText, get_or_404, refuse_nulls, require_link
 from backend.crm.deals import Deal, list_deals
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
@@ -105,6 +105,7 @@ def get_contact(contact_id: int, conn: Connection = Depends(connection)):
 def update_contact(contact_id: int, body: ContactPatch, conn: Connection = Depends(connection)):
     get_or_404(conn, contacts, contact_id, "Contact")
     changes = body.model_dump(exclude_unset=True)
+    refuse_nulls(changes, "name", "status")
     require_link(conn, organizations, changes.get("organization_id"), "Organization")
     if changes:
         conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes))

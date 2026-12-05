@@ -76,3 +76,8 @@ def test_delete_unlinks_contacts_and_deals(client):
     assert row(db.deals, deal_id)["organization_id"] is None
     assert row(db.deals, deal_id)["contact_id"] == contact_id
     assert row(db.activities, activity_id) is not None
+
+
+def test_null_name_is_refused(client):
+    org_id = add_org()
+    assert client.patch(f"/api/organizations/{org_id}", json={"name": None}).status_code == 422

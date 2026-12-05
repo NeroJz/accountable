@@ -95,11 +95,24 @@ def test_hand_set_values_in_the_same_save_win(client):
     assert (updated["probability"], updated["close_date"]) == (90, "2026-06-10")
 
 
-def test_unchanged_form_values_take_the_defaults(client):
+def test_values_not_sent_take_the_defaults(client):
     deal = new_deal(client, close_date="2026-09-01")
-    form = {k: deal[k] for k in ("name", "organization_id", "contact_id", "value", "probability", "close_date")}
+    form = {k: deal[k] for k in ("name", "organization_id", "contact_id", "value")}
     updated = client.patch(f"/api/deals/{deal['id']}", json=form | {"stage": "won"}).json()
     assert (updated["probability"], updated["close_date"]) == (100, "2026-06-15")
+
+
+def test_hand_set_values_equal_to_the_stored_ones_win(client):
+    deal = new_deal(client, close_date="2026-01-10")
+    updated = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "won", "probability": 50, "close_date": "2026-01-10"}
+    ).json()
+    assert (updated["probability"], updated["close_date"]) == (50, "2026-01-10")
+
+
+def test_null_probability_is_refused(client):
+    deal = new_deal(client)
+    assert client.patch(f"/api/deals/{deal['id']}", json={"probability": None}).status_code == 422
 
 
 def test_moving_back_to_open_keeps_the_date(client):

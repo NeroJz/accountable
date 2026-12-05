@@ -5,7 +5,7 @@ import { EntityPicker } from '../../ui/EntityPicker'
 import { Field, SelectField, TextInput } from '../../ui/fields'
 import { useContacts } from '../contacts/api'
 import { useOrganizations } from '../organizations/api'
-import { useSaveDeal, type Deal } from './api'
+import { useSaveDeal, type Deal, type DealInput } from './api'
 import { isOpen, PROBABILITY, STAGE_LABEL, STAGES, type Stage } from './stages'
 
 type Props = {
@@ -59,12 +59,15 @@ function FormBody({ deal, stage, onDone }: { deal?: Deal; stage: Stage; onDone: 
     if (form.value.trim() === '' || !(Number(form.value) >= 0)) found.value = 'Enter a value of 0 or more'
     setErrors(found)
     if (Object.keys(found).length) return
-    const body = {
+    const body: Partial<DealInput> = {
       ...form,
       value: Math.round(Number(form.value)),
       probability: Math.min(100, Math.max(0, Math.round(Number(form.probability) || 0))),
       close_date: form.close_date || null,
     }
+    // On an edit, only values set by hand are sent, so the backend applies a new stage's defaults to the rest.
+    if (deal && !touched.probability) delete body.probability
+    if (deal && !touched.close_date) delete body.close_date
     save.mutate({ id: deal?.id, body }, { onSuccess: onDone })
   }
 

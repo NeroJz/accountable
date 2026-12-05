@@ -28,6 +28,13 @@ def get_or_404(conn: Connection, table: Table, record_id: int, label: str) -> di
     return dict(row)
 
 
+def refuse_nulls(changes: dict, *required: str) -> None:
+    """Refuse a PATCH that sets a required field to null, with a 422."""
+    for field in required:
+        if field in changes and changes[field] is None:
+            raise HTTPException(422, f"{field} is required")
+
+
 def require_link(conn: Connection, table: Table, record_id: int | None, label: str) -> None:
     """Refuse a link to a record that does not exist, with a 422."""
     if record_id is not None and conn.scalar(select(table.c.id).where(table.c.id == record_id)) is None:
