@@ -15,8 +15,8 @@ These are risks or gaps in the intent. Each one has a proposed answer, which the
 7. **Hand-set values when the stage changes in the edit form.** The intent says a deal takes its new stage's probability, and gets today's close date when it moves to Won or Lost. *Proposed:* when the form changes the stage, those defaults apply, unless the user changed the probability or close date in the same save. In that case their value wins. A drag on the board always applies the defaults.
 8. **Where a deal goes when its stage changes outside the board.** *Proposed:* to the top of its new column. A deal added from the Deals table goes to the top of its column too.
 9. **Won and Lost columns grow forever.** All closed deals stay on the board, as the intent asks. *Proposed:* every column scrolls on its own, and its coloured heading always shows the count and totals. Hiding older closed deals can come later.
-11. **Design direction chosen.** Of the three mockups in `docs/mockups/`, the user chose C (`c-dashboard.html`, `c-pipeline.html`): a slim icon rail, a "Today" column on the Dashboard, and a dense board with coloured column headings. The visual design below follows it. Mockups A and B stay in the folder for reference only.
 10. **What "today" means.** *Proposed:* the computer's local date. The backend and the browser run on the same machine, so they agree.
+11. **Design direction chosen.** Of the three mockups in `docs/mockups/`, the user chose C (`c-dashboard.html`, `c-pipeline.html`): a slim icon rail, a "Today" column on the Dashboard, and a dense board with coloured column headings. The visual design below follows it. Mockups A and B stay in the folder for reference only.
 
 ## Requirements
 
@@ -90,9 +90,24 @@ Each requirement has an ID that tests and `docs/STATUS.md` can refer to.
 browser  --(Vite dev server :5173, proxies /api)-->  FastAPI :8000  -->  SQLite file data/accountable.db
 ```
 
-- **Backend** (`backend/`): FastAPI app, SQLAlchemy Core tables, Pydantic models for requests and responses. One module per resource. Dashboard figures are computed in the backend.
-- **Frontend** (`frontend/`): React, TypeScript, Vite. Pages fetch through TanStack Query, so a change refreshes everything that shows it.
+- **Backend** (`backend/`): FastAPI app, SQLAlchemy Core tables, Pydantic models for requests and responses. Dashboard figures are computed in the backend. The code is grouped by business area, so the ERP can later sit beside the CRM:
+  ```
+  backend/
+    main.py          the app: mounts each area's routers, applies migrations, seeds a new database
+    db.py            engine, table definitions (one MetaData), the only SQLite-specific code
+    clock.py         today() and now(), so tests can fix the date
+    seed.py          sample data
+    migrations/      Alembic: env.py and versions/
+    crm/
+      stages.py      stage order, default probabilities, furthest stage
+      organizations.py, contacts.py, deals.py, activities.py, dashboard.py
+                     one module per resource: its router, its Pydantic models, its queries and rules
+    tests/
+  ```
+  A later area (for example `backend/erp/`) adds its own folder and its own tables in `db.py`, and `main.py` mounts its routers.
+- **Frontend** (`frontend/`): React, TypeScript, Vite. Pages fetch through TanStack Query, so a change refreshes everything that shows it. Code is grouped by feature (see Frontend structure).
 - **Data**: `data/accountable.db`, ignored by git. Tests use a temporary file set by the `ACCOUNTABLE_DB` environment variable.
+- **Migrations**: the database schema is created and changed only by Alembic migrations, never by `create_all`, so a later version can add or change columns without losing the user's data. The backend applies any pending migrations when it starts. Every schema change after the first comes with a new migration. The first migration creates the four tables below.
 
 ### Libraries
 
@@ -112,11 +127,12 @@ Popular, well-supported libraries rather than custom code:
 | Fonts | Fontsource packages (Concern 1) |
 | Running backend and frontend together | concurrently |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Pydantic |
+| Database migrations | Alembic |
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
 
 ### Data model
 
-All IDs are integers. Times are stored as ISO 8601 text; dates as `YYYY-MM-DD`.
+All IDs are integers. Columns use SQLAlchemy's own types, not text stand-ins: `Date` for dates (`close_date`, `follow_up_date`), `DateTime` for times (`occurred_at`, `created_at`), `Boolean` for `done`, `Integer` for money and probability. These work on SQLite now and map to native Postgres types when Supabase arrives. The API sends dates as `YYYY-MM-DD` and times as ISO 8601.
 
 **organizations**: `id`, `name`, `website`, `industry`, `notes`, `created_at`
 
@@ -154,18 +170,27 @@ The search and sorting in tables happen in the browser, since one person's data 
 
 ### Frontend structure
 
+Grouped by feature. Each feature folder holds its own pages, query hooks and the components only it uses. `ui/` holds the parts any feature can use and that know nothing about CRM.
+
 ```
 frontend/src/
-  main.tsx, App.tsx          routes and layout
-  api/                       fetch helpers and TanStack Query hooks per resource
-  components/                IconRail, TodayColumn, DataTable, ConfirmDelete, RecordForm
-                             fields, Timeline, ActivityForm, StageBadge, LateTag, Money,
-                             EntityPicker, ProbabilityRing, DealCard
-  pages/                     Dashboard, Organizations, OrganizationDetail, Contacts,
-                             ContactDetail, Deals, DealDetail, Pipeline
-  lib/                       stages (order, colours, probabilities), format (money, dates)
+  main.tsx, App.tsx          fonts, query client, routes, layout
+  lib/                       api (fetch and errors), format (money, dates)
+  ui/                        IconRail, DataTable, Dialog, ConfirmDelete, EntityPicker,
+                             form fields, Money
   styles/                    tokens.css, global.css
+  features/
+    organizations/           OrganizationsPage, OrganizationPage, OrganizationForm, api
+    contacts/                ContactsPage, ContactPage, ContactForm, api
+    deals/                   DealsPage, DealPage, DealForm, StageBadge, LateTag,
+                             stages (order, colours, probabilities), api
+    activities/              Timeline, ActivityForm, api
+    pipeline/                PipelinePage, DealCard, ProbabilityRing, board (moving a card,
+                             column totals)
+    dashboard/               DashboardPage, TodayColumn, the chart panels, api
 ```
+
+A feature may import from `ui/`, `lib/` and another feature's exports. `ui/` and `lib/` never import from `features/`. A later area such as invoices adds a folder under `features/`.
 
 Routes: `/` Dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`.
 
@@ -236,7 +261,7 @@ The seed uses a fixed random seed, so the data is the same each time apart from 
 
 ### Testing
 
-- **Backend (pytest)**: CRUD for each resource; delete unlinking (R8); stage defaults and hand-set values (R4, R5, Concern 7); stage-change entries (A4); move and positions (P3); late flag (R6); every dashboard figure against a small known dataset.
+- **Backend (pytest)**: migrations build an empty database that matches the table definitions; CRUD for each resource; delete unlinking (R8); stage defaults and hand-set values (R4, R5, Concern 7); stage-change entries (A4); move and positions (P3); late flag (R6); every dashboard figure against a small known dataset.
 - **Frontend (Vitest)**: money and date formatting, stage helpers, column totals after a move, the late rule.
 - **End to end (Playwright Test, installed Chrome)**: lands on the Dashboard with sample data; add, search, sort, edit and delete on each table; contact status filter; drag a card to another column and within a column, then refresh; add a deal in a column; log a follow-up and see it on the Dashboard; mark a deal Won and see the Dashboard change; no console errors on any page.
 
@@ -245,5 +270,5 @@ The seed uses a fixed random seed, so the data is the same each time apart from 
 Root `package.json`, with `frontend/` as a workspace:
 
 - `npm run dev`: `uv sync`, then backend (Uvicorn with reload) and frontend (Vite) together through concurrently.
-- `npm run seed`: `uv run python -m backend.seed`.
+- `npm run seed`: `uv run python -m backend.seed`. It applies any pending migrations, empties the tables and fills them with fresh sample data. It never drops the schema.
 - `npm test`: backend tests, frontend tests, then end-to-end tests; stops at the first failure.
