@@ -1,7 +1,53 @@
-The project has not yet started building.
+# Status
+
+## How to run Accountable
+
+You need, installed once:
+
+- [Node.js](https://nodejs.org) 24 or later
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (it fetches Python 3.12 itself)
+- Google Chrome (only for the end-to-end tests)
+
+Then, in this folder:
+
+1. `npm install` (once, needs the internet)
+2. `npm run dev`, then open http://127.0.0.1:5173
+
+After the first run everything works offline.
+
+Other commands:
+
+- `npm run seed` resets the data to fresh sample data
+- `npm test` runs the backend, frontend and end-to-end tests, using a database of their own
+
+Your data lives in `data/accountable.db`.
+
+## Progress
+
+Following `docs/plan.md`.
+
+- Phase 1, skeleton: done. `npm run dev` serves the app with `/api/health`; `npm test` runs pytest, Vitest and Playwright (installed Chrome).
+- Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 68 pytest tests.
+- Phases 7 to 11, frontend: done. Icon rail and routes, the three tables (search, sort, add, edit, delete with linked-record counts), record pages with timelines and Log activity, the drag-and-drop pipeline (mouse and keyboard, instant totals, rollback on a failed save) and the dashboard with its Today column. 32 Vitest tests.
+- Phase 12, end to end: done. 23 Playwright tests covering every section, the console guard (G5) and persistence. `npm test` is green and was stable over repeated runs.
+
+The MVP is complete against `docs/spec.md`.
+
+## Manual walkthrough (success criterion 8)
+
+Done in Chrome at 1440 and 1280 px wide, with the console open: every section and record page, add, edit and delete, the contact status filter, logging and editing activities, marking follow-ups done, dragging cards by mouse and keyboard, chart tooltips. No console errors or warnings. Each screen was compared by eye with mockup C.
+
+Fixed during the walkthrough: sort headings only reacted to clicks on their text; follow-up checkboxes flickered back until the server replied; deleting a record logged a 404 from its own dialog refreshing; the dashboard donut legend clipped at narrower widths.
+
+## Notes and deviations
+
+- The dashboard's second row uses mockup C's proportions (about 8:7) rather than the spec's 3:2, because at 3:2 the donut legend can't fit its full dollar values. Below about 1400 px the legend moves under the donut.
+- The stage colours are kept as the brand sets them. A colour-blindness check shows Marigold and Coral are close to each other and three colours are light on white, so every stage segment has a white gap and a visible name label or legend entry.
+- The e2e Vite server runs in its own `e2e` mode with its own cache, so `npm test` works while `npm run dev` is running.
+
+## Docs
 
 - `docs/intent.md`: intent clarified with the user.
 - `docs/spec.md`: requirements and design for the MVP, with open concerns at the top.
-- `docs/mockups/`: three design directions (C chosen and written into `docs/spec.md`) for the Dashboard and Pipeline (A: sidebar and panel grid; B: top bar and Midnight hero; C: icon rail, Today column, dense board), each as HTML with a PNG screenshot. Shared sample data is in `data.js`.
+- `docs/mockups/`: three design directions; C was chosen and written into the spec.
 - `docs/plan.md`: files, order of work in 12 phases, risks and proof.
-- Foundation decisions added to spec and plan: `backend/crm/` package with per-resource models, frontend `features/` and `ui/` folders, real Date/DateTime column types, Alembic migrations from day one.

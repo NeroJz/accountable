@@ -1,0 +1,61 @@
+import { expect, resetData, test } from './helpers'
+
+test.beforeEach(resetData)
+
+test('add a lead, filter, search, sort, edit and delete', async ({ page }) => {
+  await page.goto('/contacts')
+  await page.getByRole('button', { name: 'Add contact' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill('Quentin Blake')
+  await dialog.getByLabel('Email').fill('quentin@example.com')
+  await dialog.locator('#contact-org').click()
+  await page.getByPlaceholder('Search organizations').fill('Juniper')
+  await page.getByRole('option', { name: /Juniper Hotels/ }).click()
+  await expect(dialog.locator('#contact-status')).toHaveText(/Lead/)
+  await dialog.getByRole('button', { name: 'Add contact' }).click()
+  await expect(dialog).toBeHidden()
+  const row = page.getByRole('row', { name: /Quentin Blake/ })
+  await expect(row).toContainText('Juniper Hotels')
+  await expect(row).toContainText('Lead')
+
+  const filter = page.getByRole('radiogroup', { name: 'Status' })
+  await filter.getByRole('radio', { name: 'Customer' }).click()
+  await expect(row).toHaveCount(0)
+  for (const status of await page.locator('tbody tr td:nth-child(6)').allInnerTexts()) expect(status).toBe('Customer')
+  await filter.getByRole('radio', { name: 'Lead' }).click()
+  await expect(row).toBeVisible()
+  await filter.getByRole('radio', { name: 'All' }).click()
+
+  await page.getByLabel('Search contacts').fill('QUENTIN')
+  await expect(page.locator('tbody tr')).toHaveCount(1)
+  await page.getByLabel('Search contacts').fill('')
+
+  await page.getByRole('columnheader', { name: 'Organization' }).click()
+  const orgs = await page.locator('tbody tr td:nth-child(2)').allInnerTexts()
+  const named = orgs.filter((o) => o !== 'No organization')
+  expect(named).toEqual([...named].sort((a, b) => a.localeCompare(b)))
+
+  await page.getByRole('button', { name: 'Edit Quentin Blake' }).click()
+  await dialog.locator('#contact-status').click()
+  await page.getByRole('option', { name: 'Qualified' }).click()
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await page.reload()
+  await expect(page.getByRole('row', { name: /Quentin Blake/ })).toContainText('Qualified')
+
+  await page.getByRole('button', { name: 'Delete Quentin Blake' }).click()
+  await expect(dialog).toContainText('Quentin Blake has no deals or activities of their own.')
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await page.reload()
+  await expect(page.getByRole('row', { name: /Quentin Blake/ })).toHaveCount(0)
+})
+
+test('a contact page shows the organization and the timeline', async ({ page }) => {
+  await page.goto('/contacts')
+  await page.getByRole('radiogroup', { name: 'Status' }).getByRole('radio', { name: 'Customer' }).click()
+  await page.locator('tbody tr').filter({ hasNotText: 'No organization' }).first().click()
+  await expect(page).toHaveURL(/\/contacts\/\d+/)
+  const org = page.locator('section', { has: page.getByRole('heading', { name: 'Organization' }) })
+  await expect(org.getByRole('link')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log activity' })).toBeVisible()
+})

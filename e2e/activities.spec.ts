@@ -1,0 +1,67 @@
+import { expect, isoDaysFromToday, resetData, test } from './helpers'
+
+test.beforeEach(resetData)
+
+test('log a follow-up on a contact: top of the timeline and on the Dashboard', async ({ page }) => {
+  await page.goto('/contacts')
+  const contactName = await page.locator('tbody tr').first().locator('td').first().innerText()
+  await page.locator('tbody tr').first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(contactName)
+  await page.getByRole('button', { name: 'Log activity' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('radio', { name: 'Call' }).click()
+  await dialog.getByLabel('Description').fill('Asked about rollout dates')
+  await dialog.getByLabel('Follow-up date').fill(isoDaysFromToday(2))
+  await dialog.getByRole('button', { name: 'Log activity' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('.timeline-entry').first()).toContainText('Asked about rollout dates')
+
+  await page.getByRole('link', { name: 'Home' }).click()
+  const today = page.getByRole('complementary', { name: 'Today' })
+  const task = today.locator('.task', { hasText: 'Asked about rollout dates' })
+  await expect(task).toBeVisible()
+  await expect(task).toContainText(contactName)
+  await expect(today.locator('.act').first()).toContainText('Asked about rollout dates')
+})
+
+test('log on a deal links its main contact; edit and delete it', async ({ page }) => {
+  await page.goto('/pipeline')
+  await page.getByRole('region', { name: 'Proposal column' }).locator('.sortable-card').first().click()
+  await expect(page).toHaveURL(/\/deals\/\d+/)
+  const contactName = await page.locator('.facts div', { hasText: 'Main contact' }).locator('dd').innerText()
+  await page.getByRole('button', { name: 'Log activity' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('checkbox', { name: `Also link to ${contactName}` })).toBeChecked()
+  await dialog.getByLabel('Description').fill('Sent revised terms')
+  await dialog.getByLabel('Follow-up date').fill(isoDaysFromToday(3))
+  await dialog.getByRole('button', { name: 'Log activity' }).click()
+  const entry = page.locator('.timeline-entry').first()
+  await expect(entry).toContainText('Sent revised terms')
+  await expect(entry).toContainText(contactName)
+
+  await entry.hover()
+  await page.getByRole('button', { name: 'Edit activity: Sent revised terms' }).click()
+  await dialog.getByLabel('Description').fill('Sent revised terms and SLA')
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect(entry).toContainText('Sent revised terms and SLA')
+
+  await entry.getByRole('checkbox').check()
+  await expect(entry.locator('.follow-up')).toContainText('Done')
+
+  await entry.hover()
+  await page.getByRole('button', { name: 'Delete activity: Sent revised terms and SLA' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Sent revised terms and SLA')).toHaveCount(0)
+})
+
+test('a stage change adds its entry to the timeline', async ({ page }) => {
+  await page.goto('/pipeline')
+  await page.getByRole('region', { name: 'New column' }).locator('.sortable-card').first().click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.locator('#deal-stage').click()
+  await page.getByRole('option', { name: 'Qualified' }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  const entry = page.locator('.timeline-entry').first()
+  await expect(entry.locator('.tag')).toHaveText(['New', 'Qualified'])
+  await expect(entry.getByRole('button')).toHaveCount(0)
+})

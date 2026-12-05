@@ -1,0 +1,145 @@
+import { useState, type FormEvent } from 'react'
+import { todayIso } from '../../lib/format'
+import { Dialog } from '../../ui/Dialog'
+import { EntityPicker } from '../../ui/EntityPicker'
+import { Field, SelectField, TextInput } from '../../ui/fields'
+import { useContacts } from '../contacts/api'
+import { useOrganizations } from '../organizations/api'
+import { useSaveDeal, type Deal } from './api'
+import { isOpen, PROBABILITY, STAGE_LABEL, STAGES, type Stage } from './stages'
+
+type Props = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  deal?: Deal
+  /** The stage a new deal starts at, such as the column it was added from. */
+  stage?: Stage
+}
+
+/** Add or edit a deal (R3). Changing the stage applies its defaults unless set by hand (R4, R5, Concern 7). */
+export function DealForm({ open, onOpenChange, deal, stage }: Props) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} title={deal ? 'Edit deal' : 'Add deal'}>
+      {open && <FormBody deal={deal} stage={stage ?? 'new'} onDone={() => onOpenChange(false)} />}
+    </Dialog>
+  )
+}
+
+type Errors = Partial<Record<'name' | 'organization' | 'value', string>>
+
+function FormBody({ deal, stage, onDone }: { deal?: Deal; stage: Stage; onDone: () => void }) {
+  const [form, setForm] = useState({
+    name: deal?.name ?? '',
+    organization_id: deal?.organization_id ?? null,
+    contact_id: deal?.contact_id ?? null,
+    stage: deal?.stage ?? stage,
+    value: deal ? String(deal.value) : '',
+    probability: String(deal?.probability ?? PROBABILITY[stage]),
+    close_date: deal?.close_date ?? '',
+  })
+  const [touched, setTouched] = useState({ probability: false, close_date: false })
+  const [errors, setErrors] = useState<Errors>({})
+  const organizations = useOrganizations()
+  const contacts = useContacts()
+  const save = useSaveDeal()
+  const set = (changes: Partial<typeof form>) => setForm((f) => ({ ...f, ...changes }))
+
+  const changeStage = (next: Stage) => {
+    const changes: Partial<typeof form> = { stage: next }
+    if (!touched.probability) changes.probability = String(PROBABILITY[next])
+    if (!isOpen(next) && !touched.close_date) changes.close_date = todayIso()
+    set(changes)
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    const found: Errors = {}
+    if (!form.name.trim()) found.name = 'Enter a name'
+    if (form.organization_id === null) found.organization = 'Choose an organization'
+    if (form.value.trim() === '' || !(Number(form.value) >= 0)) found.value = 'Enter a value of 0 or more'
+    setErrors(found)
+    if (Object.keys(found).length) return
+    const body = {
+      ...form,
+      value: Math.round(Number(form.value)),
+      probability: Math.min(100, Math.max(0, Math.round(Number(form.probability) || 0))),
+      close_date: form.close_date || null,
+    }
+    save.mutate({ id: deal?.id, body }, { onSuccess: onDone })
+  }
+
+  const allContacts = contacts.data ?? []
+  const orgName = organizations.data?.find((o) => o.id === form.organization_id)?.name
+  const toOption = (c: (typeof allContacts)[number]) => ({ id: c.id, label: c.name, hint: c.organization_name })
+  const contactGroups = [
+    { heading: orgName ? `At ${orgName}` : 'At this organization', options: allContacts.filter((c) => c.organization_id === form.organization_id && form.organization_id !== null).map(toOption) },
+    { heading: 'Other contacts', options: allContacts.filter((c) => c.organization_id !== form.organization_id || form.organization_id === null).map(toOption) },
+  ]
+
+  return (
+    <form className="form" onSubmit={submit} noValidate>
+      <Field label="Name" htmlFor="deal-name" required error={errors.name}>
+        <TextInput id="deal-name" value={form.name} onChange={(e) => set({ name: e.target.value })} autoFocus />
+      </Field>
+      <div className="form-row">
+        <Field label="Organization" htmlFor="deal-org" required error={errors.organization}>
+          <EntityPicker
+            id="deal-org"
+            value={form.organization_id}
+            onChange={(id) => set({ organization_id: id })}
+            groups={[{ heading: 'Organizations', options: (organizations.data ?? []).map((o) => ({ id: o.id, label: o.name, hint: o.industry })) }]}
+            placeholder="Choose an organization"
+            searchPlaceholder="Search organizations"
+          />
+        </Field>
+        <Field label="Main contact" htmlFor="deal-contact">
+          <EntityPicker
+            id="deal-contact"
+            value={form.contact_id}
+            onChange={(id) => set({ contact_id: id })}
+            groups={contactGroups}
+            placeholder="No contact"
+            searchPlaceholder="Search contacts"
+            clearable
+          />
+        </Field>
+      </div>
+      <div className="form-row">
+        <Field label="Stage" htmlFor="deal-stage" required>
+          <SelectField id="deal-stage" value={form.stage} onChange={(v) => changeStage(v as Stage)} options={STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s] }))} />
+        </Field>
+        <Field label="Value (USD)" htmlFor="deal-value" required error={errors.value}>
+          <TextInput id="deal-value" type="number" min={0} step={1} inputMode="numeric" className="input mono" value={form.value} onChange={(e) => set({ value: e.target.value })} />
+        </Field>
+      </div>
+      <div className="form-row">
+        <Field label="Probability (%)" htmlFor="deal-probability">
+          <TextInput
+            id="deal-probability"
+            type="number"
+            min={0}
+            max={100}
+            className="input mono"
+            value={form.probability}
+            onChange={(e) => { set({ probability: e.target.value }); setTouched((t) => ({ ...t, probability: true })) }}
+          />
+        </Field>
+        <Field label="Close date" htmlFor="deal-close">
+          <TextInput
+            id="deal-close"
+            type="date"
+            value={form.close_date}
+            onChange={(e) => { set({ close_date: e.target.value }); setTouched((t) => ({ ...t, close_date: true })) }}
+          />
+        </Field>
+      </div>
+      {save.error && <p className="error-banner">{save.error.message}</p>}
+      <div className="dialog-actions">
+        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
+        <button type="submit" className="btn primary" disabled={save.isPending}>
+          {deal ? 'Save changes' : 'Add deal'}
+        </button>
+      </div>
+    </form>
+  )
+}

@@ -1,0 +1,27 @@
+:root {
+  --bg: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: rgba(7, 59, 76, 0.6);
+  --line: rgba(7, 59, 76, 0.08);
+  --primary: #06d6a0;
+  --primary-text: #04a57b;
+  --secondary: #ffc145;
+  --tertiary: #f78c6b;
+  --info: #118ab2;
+  --info-deep: #0b6e8f;
+  --alert: #ef476f;
+  --lost: #9cb1b7;
+  --mist: #cdd8db;
+
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-rail: 12px;
+  --radius-tag: 999px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 18px rgba(7, 59, 76, 0.06);
+  --shadow-lift: 0 14px 36px rgba(7, 59, 76, 0.24);
+
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
