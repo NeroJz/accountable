@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup C: Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" data-fill="rail"></nav>
+  <main>
+    <header class="head">
+      <h1>Pipeline</h1>
+      <div class="sumrow" data-fill="sum"></div>
+    </header>
+    <section class="panel" style="padding:14px 18px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px" class="muted"><span>Share of open value by stage</span><span>Drag a card to change its stage or its place</span></div>
+      <div class="share" data-fill="share"></div>
+    </section>
+    <section class="board" data-fill="board"></section>
+  </main>
+</div>
+<script src="c.js"></script>
+<script>
+const open = openTotals();
+fill({
+  rail: () => rail('pipeline'),
+  sum: () => `<div><p>Open deals</p><div class="v">${open.count}</div></div>
+    <div><p>Open value</p><div class="v">${money(open.value)}</div></div>
+    <div><p>Expected revenue</p><div class="v" style="color:#04A57B">${money(open.expected)}</div></div>
+    <button class="btn primary">+ Add deal</button>`,
+  share: () => OPEN.map((s) => `<div style="flex:${stageTotals(s.key).value};background:${s.color}"></div>`).join(''),
+  board: () => STAGES.map((s) => {
+    const t = stageTotals(s.key);
+    const ds = DEALS.filter((d) => d.stage === s.key);
+    let cards = ds.filter((d) => d.name !== 'Route optimiser').map((d) => card(d, s)).join('');
+    if (s.key === 'won') cards = `<div class="slot"></div>` + cards;
+    const more = t.count > ds.length ? `<div class="more">${t.count - ds.length} more below</div>` : '';
+    const exp = s.key === 'lost' ? 'Not counted' : s.key === 'won' ? 'Last 12 months' : `Exp. ${money(t.expected)}`;
+    return `<div class="col"><div class="col-top" style="background:${s.color};color:${s.ink}">
+        <div class="t"><span>${s.name}</span><span class="n">${t.count}</span></div>
+        <div class="val">${money(t.value)}</div><div class="exp">${exp}</div></div>
+      <div class="cards">${cards}${more}<div class="addrow">${icon('plus', 13)}Add deal</div></div></div>`;
+  }).join(''),
+});
+const s = stage('negotiation');
+const d = DEALS.find((x) => x.name === 'Route optimiser');
+const slot = document.querySelector('.slot').getBoundingClientRect();
+const el = document.createElement('div');
+el.innerHTML = card(d, s, 'drag');
+Object.assign(el.firstChild.style, { position: 'absolute', width: slot.width + 'px', left: slot.left - 60 + 'px', top: slot.top + window.scrollY + 4 + 'px' });
+document.body.appendChild(el.firstChild);
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup B: Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<script src="data.js"></script>
+</head>
+<body>
+<header class="topbar" data-fill="top"></header>
+
+<section class="hero">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="serif">Your sales, at a glance.</p>
+    <div data-fill="stats"></div>
+  </div>
+  <div>
+    <div class="chart-head"><div><h2>Revenue won</h2><p class="small" style="opacity:.7">USD per month, last 12 months</p></div><span class="tot">$804,000</span></div>
+    <div data-fill="line"></div>
+  </div>
+</section>
+
+<section class="row">
+  <article class="panel">
+    <div class="panel-head"><div><h2>Open pipeline</h2><p>Value in each open stage, and what it's expected to bring in</p></div></div>
+    <div data-fill="strip"></div>
+  </article>
+</section>
+
+<section class="row half">
+  <article class="panel">
+    <div class="panel-head"><div><h2>Deals won and lost</h2><p>Number of deals per month</p></div>
+      <div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#9CB1B7"></i>Lost</span></div></div>
+    <div data-fill="bars"></div>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><div><h2>Sales funnel</h2><p>Value reaching each stage, last 12 months, and the share that moves on</p></div></div>
+    <div data-fill="funnel"></div>
+  </article>
+</section>
+
+<section class="row half">
+  <article class="panel">
+    <div class="panel-head"><div><h2>Follow-ups</h2><p>Overdue first, then the next 7 days</p></div></div>
+    <p class="sub" style="color:#EF476F">Overdue · 4</p>
+    <div class="fu-grid" data-fill="over"></div>
+    <p class="sub" style="margin-top:18px">Next 7 days · 6</p>
+    <div class="fu-grid" data-fill="soon"></div>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><div><h2>Recent activity</h2><p>Latest 10 entries</p></div></div>
+    <div data-fill="recent"></div>
+  </article>
+</section>
+<script src="b.js"></script>
+<script>
+const open = openTotals();
+fill({
+  top: () => topbar('dashboard'),
+  stats: () => `
+    <div class="hstat"><p>Open pipeline · ${open.count} deals</p><div class="v mono">${money(open.value)}</div></div>
+    <div class="hstat"><p>Expected revenue</p><div class="v mono green">${money(open.expected)}</div></div>
+    <div class="hstat"><p>Revenue won this month</p><div class="v mono">$58,000</div><p class="chg"><b>44% below Nov</b> · month to date</p></div>
+    <div class="hstat"><p>Deals won this month</p><div class="v mono">4</div><p class="chg">1 lost · 7 won in Nov</p></div>`,
+  line: () => lineChart({ h: 330, id: 'b1', line: '#06D6A0', fill: 0.35, dot: '#073B4C', text: 'rgba(205,216,219,.6)', grid: 'rgba(205,216,219,.1)', tipBg: '#06D6A0', tipInk: '#073B4C' }),
+  strip: () => {
+    const tots = OPEN.map((s) => ({ s, t: stageTotals(s.key) }));
+    return `<div class="strip">${tots.map(({ s, t }) => `<div style="flex:${t.value};background:${s.color};color:${s.ink}">${moneyK(t.value)}</div>`).join('')}</div>
+      <div class="strip-legend">${tots.map(({ s, t }) => `<div class="sl"><b><span class="dot" style="background:${s.color}"></span>${s.name}<span class="muted small" style="font-weight:400">${t.count} deals</span></b>
+        <div class="v">${money(t.value)}</div><span class="small muted">Expected <span class="mono">${money(t.expected)}</span></span></div>`).join('')}
+        <div class="sl total"><b>All open</b><div class="v">${money(open.value)}</div><span class="small muted">Expected <span class="mono">${money(open.expected)}</span></span></div></div>`;
+  },
+  bars: () => barChart({ h: 250 }),
+  funnel: () => flowFunnel(),
+  over: () => FOLLOW_UPS.filter((f) => f.overdue).map(followTile).join(''),
+  soon: () => FOLLOW_UPS.filter((f) => !f.overdue).map(followTile).join(''),
+  recent: () => timeline(),
+});
+</script>
+</body>
+</html>

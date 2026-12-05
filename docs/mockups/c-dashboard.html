@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup C: Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app with-today">
+  <nav class="rail" data-fill="rail"></nav>
+  <main>
+    <header class="head">
+      <h1>Dashboard <em>Your sales, at a glance.</em></h1>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="muted">Saturday 5 Dec 2026</span>
+        <button class="btn primary">+ Add deal</button>
+      </div>
+    </header>
+
+    <section class="panel kband" data-fill="kband"></section>
+
+    <section class="grid g-3-2">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Revenue won</h2><p>USD per month</p></div><span class="mono" style="font-weight:600;font-size:18px">$804,000</span></div>
+        <div data-fill="line"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Open pipeline</h2><p>Value by stage</p></div></div>
+        <div class="donut-wrap"><div data-fill="donut"></div><div class="dl" data-fill="dl"></div></div>
+      </article>
+    </section>
+
+    <section class="grid g-2-3">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Deals won and lost</h2><p>Per month</p></div>
+          <div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#9CB1B7"></i>Lost</span></div></div>
+        <div data-fill="bars"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Sales funnel</h2><p>Value reaching each stage</p></div></div>
+        <div data-fill="funnel"></div>
+      </article>
+    </section>
+  </main>
+
+  <aside class="today">
+    <h2>Today, 5 Dec</h2>
+    <div class="sec"><span style="color:#EF476F">Overdue</span><span>4</span></div>
+    <div data-fill="over"></div>
+    <div class="sec"><span>Next 7 days</span><span>6</span></div>
+    <div data-fill="soon"></div>
+    <div class="sec"><span>Recent activity</span><span>Latest 10</span></div>
+    <div data-fill="act"></div>
+  </aside>
+</div>
+<script src="c.js"></script>
+<script>
+const open = openTotals();
+const meter = (parts) => `<div class="meter">${parts.map(([w, c]) => `<div style="width:${w}%;background:${c}"></div>`).join('')}</div>`;
+fill({
+  rail: () => rail('dashboard'),
+  kband: () => `
+    <div class="k"><p>Open pipeline · ${open.count} deals</p><div class="v">${money(open.value)}</div>${meter(OPEN.map((s) => [(stageTotals(s.key).value / open.value) * 100, s.color]))}<p class="note">Across four open stages</p></div>
+    <div class="k"><p>Expected revenue</p><div class="v" style="color:#04A57B">${money(open.expected)}</div>${meter([[(open.expected / open.value) * 100, '#06D6A0']])}<p class="note">40% of open value</p></div>
+    <div class="k"><p>Revenue won this month</p><div class="v">$58,000</div>${meter([[(58 / 104) * 100, '#06D6A0']])}<p class="note"><b>44% below Nov</b> · month to date</p></div>
+    <div class="k"><p>Deals won this month</p><div class="v">4</div>${meter([[80, '#06D6A0'], [20, '#9CB1B7']])}<p class="note">1 lost · 7 won in Nov</p></div>`,
+  line: () => lineChart({ h: 230, id: 'c1', line: '#04A57B', color: '#06D6A0' }),
+  donut: () => donut(),
+  dl: () => donutLegend(),
+  bars: () => barChart({ w: 480, h: 250 }),
+  funnel: () => classicFunnel(),
+  over: () => tasks(true),
+  soon: () => tasks(false),
+  act: () => activity(),
+});
+</script>
+</body>
+</html>

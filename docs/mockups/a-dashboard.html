@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup A: Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="side" data-fill="nav"></nav>
+  <main>
+    <header class="head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="tagline">Your sales, at a glance.</p>
+      </div>
+      <div class="head-tools">
+        <span class="date">Saturday 5 Dec 2026</span>
+        <button class="btn primary">+ Add deal</button>
+      </div>
+    </header>
+
+    <section class="kpis" data-fill="kpis"></section>
+
+    <section class="row two-one">
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Revenue won</h2><p class="muted">USD per month, last 12 months</p></div>
+          <div class="big mono">$804,000 <span class="muted small" style="font-family:Instrument Sans">this year</span></div>
+        </div>
+        <div data-fill="line"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Open pipeline</h2><p class="muted">Value by stage</p></div></div>
+        <div data-fill="stages"></div>
+      </article>
+    </section>
+
+    <section class="row half">
+      <article class="panel">
+        <div class="panel-head">
+          <div><h2>Deals won and lost</h2><p class="muted">Number of deals per month</p></div>
+          <div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#9CB1B7"></i>Lost</span></div>
+        </div>
+        <div data-fill="bars"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Sales funnel</h2><p class="muted">Value reaching each stage, last 12 months</p></div></div>
+        <div data-fill="funnel"></div>
+      </article>
+    </section>
+
+    <section class="row half">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Follow-ups</h2><p class="muted">4 overdue, 6 due in the next 7 days</p></div></div>
+        <div data-fill="follow"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Recent activity</h2><p class="muted">Latest 10 entries</p></div></div>
+        <div data-fill="recent"></div>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="a.js"></script>
+<script>
+const open = openTotals();
+fill({
+  nav: () => nav('dashboard'),
+  kpis: () => [
+    ['Open pipeline', money(open.value), `${open.count} open deals`, sparkline([610, 655, 690, 720, 702, 760, 790, 824], '#118AB2')],
+    ['Expected revenue', money(open.expected), 'Value times probability', sparkline([240, 252, 270, 281, 279, 300, 315, 328], '#04A57B')],
+    ['Revenue won this month', '$58,000', `<span class="delta down">${icon('down', 12)} 44% on Nov</span> month to date`, sparkline(REVENUE, '#06D6A0')],
+    ['Deals won this month', '4', `1 lost · 7 won in Nov`, sparkline(WON, '#F78C6B')],
+  ].map(([l, v, s, sp]) => `<article class="panel kpi"><p class="muted">${l}</p><div class="kpi-row"><div class="kpi-val mono">${v}</div>${sp}</div><p class="small muted">${s}</p></article>`).join(''),
+  line: () => lineChart({ h: 260, id: 'a1', line: '#04A57B' }),
+  bars: () => barChart({ h: 230 }),
+  stages: () => {
+    const max = Math.max(...OPEN.map((s) => stageTotals(s.key).value));
+    return OPEN.map((s) => {
+      const t = stageTotals(s.key);
+      return `<div class="stage-bar"><div class="sb-top"><span class="dot" style="background:${s.color}"></span><b>${s.name}</b><span class="muted small">${t.count} deals</span><span class="mono right">${money(t.value)}</span></div>
+        <div class="track"><div style="width:${(t.value / max) * 100}%;background:${s.color}"></div></div>
+        <p class="small muted">Expected <span class="mono">${money(t.expected)}</span> at ${s.prob}%</p></div>`;
+    }).join('') + `<div class="stage-total"><span>Total open</span><span class="mono">${money(open.value)}</span></div>`;
+  },
+  funnel: () => funnel(),
+  follow: () => followUps(),
+  recent: () => recent(),
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup B: Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<script src="data.js"></script>
+</head>
+<body>
+<header class="topbar" data-fill="top"></header>
+<div class="ph">
+  <div><h1>Pipeline</h1><p class="muted">Drag a card to change its stage or its place in a column.</p></div>
+  <div class="figs" data-fill="figs"></div>
+</div>
+<div class="chev" data-fill="chev"></div>
+<section class="board" data-fill="board"></section>
+<script src="b.js"></script>
+<script>
+const open = openTotals();
+fill({
+  top: () => topbar('pipeline'),
+  figs: () => `<div class="fig"><p>Open deals</p><div class="v">${open.count}</div></div>
+    <div class="fig"><p>Open value</p><div class="v">${money(open.value)}</div></div>
+    <div class="fig dark"><p>Expected revenue</p><div class="v">${money(open.expected)}</div></div>`,
+  chev: () => STAGES.map((s) => {
+    const t = stageTotals(s.key);
+    return `<div style="background:${s.color};color:${s.ink}"><b>${s.name} · ${t.count}</b><span>${money(t.value)}</span></div>`;
+  }).join(''),
+  board: () => STAGES.map((s) => {
+    const t = stageTotals(s.key);
+    const ds = DEALS.filter((d) => d.stage === s.key);
+    let cards = ds.filter((d) => d.name !== 'Fleet telematics').map((d) => card(d, s)).join('');
+    if (s.key === 'proposal') cards = card(ds[0], s) + `<div class="slot"></div>` + ds.slice(1).map((d) => card(d, s)).join('');
+    const more = t.count > ds.length ? `<div class="more">${t.count - ds.length} more, scroll to see them</div>` : '';
+    const exp = s.key === 'lost' ? 'Not counted' : s.key === 'won' ? 'Last 12 months' : `Exp. ${money(t.expected)}`;
+    return `<div class="col"><div class="col-head"><span class="exp">${exp}</span><span class="add">${icon('plus', 14)}</span></div>${cards}${more}</div>`;
+  }).join(''),
+});
+const s = stage('qualified');
+const d = DEALS.find((x) => x.name === 'Fleet telematics');
+const slot = document.querySelector('.slot').getBoundingClientRect();
+const el = document.createElement('div');
+el.innerHTML = card(d, s, 'drag');
+Object.assign(el.firstChild.style, { position: 'absolute', width: slot.width + 'px', left: slot.left - 70 + 'px', top: slot.top + window.scrollY + 14 + 'px' });
+document.body.appendChild(el.firstChild);
+</script>
+</body>
+</html>

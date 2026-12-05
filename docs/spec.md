@@ -14,7 +14,8 @@ These are risks or gaps in the intent. Each one has a proposed answer, which the
 6. **Stage-change entries are not activities the user wrote.** *Proposed:* they're stored with the activities, as their own type (`stage_change`). They can't be edited or deleted by hand. They're linked to the deal and to its main contact at the time, so they appear in both timelines.
 7. **Hand-set values when the stage changes in the edit form.** The intent says a deal takes its new stage's probability, and gets today's close date when it moves to Won or Lost. *Proposed:* when the form changes the stage, those defaults apply, unless the user changed the probability or close date in the same save. In that case their value wins. A drag on the board always applies the defaults.
 8. **Where a deal goes when its stage changes outside the board.** *Proposed:* to the top of its new column. A deal added from the Deals table goes to the top of its column too.
-9. **Won and Lost columns grow forever.** All closed deals stay on the board, as the intent asks. *Proposed:* every column scrolls on its own, and its heading always shows the count and totals. Hiding older closed deals can come later.
+9. **Won and Lost columns grow forever.** All closed deals stay on the board, as the intent asks. *Proposed:* every column scrolls on its own, and its coloured heading always shows the count and totals. Hiding older closed deals can come later.
+11. **Design direction chosen.** Of the three mockups in `docs/mockups/`, the user chose C (`c-dashboard.html`, `c-pipeline.html`): a slim icon rail, a "Today" column on the Dashboard, and a dense board with coloured column headings. The visual design below follows it. Mockups A and B stay in the folder for reference only.
 10. **What "today" means.** *Proposed:* the computer's local date. The backend and the browser run on the same machine, so they agree.
 
 ## Requirements
@@ -47,7 +48,7 @@ Each requirement has an ID that tests and `docs/STATUS.md` can refer to.
 - **R3** Deal: name (required), organization (required), main contact, stage (required), value in USD (required, 0 or more), probability (0 to 100), close date.
 - **R4** Stage probabilities: New 10, Qualified 25, Proposal 50, Negotiation 75, Won 100, Lost 0. A deal takes its new stage's probability when its stage changes (see Concern 7).
 - **R5** Moving a deal to Won or Lost sets its close date to today (see Concern 7). Moving it back to an open stage keeps the date.
-- **R6** A deal is **late** when its stage is open (not Won or Lost) and its close date is before today. Late deals show a Raspberry "Late" tag in the Deals table and on their pipeline card.
+- **R6** A deal is **late** when its stage is open (not Won or Lost) and its close date is before today. Late deals show a Raspberry "Late" tag in the Deals table. On the board, a late card has a faint Raspberry tint and shows "Late · 28 Nov" in Raspberry in place of its date.
 - **R7** Expected revenue of a deal is value times probability. Open pipeline totals include only open stages.
 - **R8** Deleting keeps linked records and unlinks them. Deleting an organization clears it from its contacts and deals. Deleting a contact clears it as main contact on its deals and from its activities. Deleting a deal clears it from its activities. An activity left with neither a contact nor a deal is deleted.
 - **R9** A contact's organization field and a deal's organization and contact fields are searchable dropdowns. When a deal's organization is chosen, its contacts are listed first.
@@ -62,22 +63,22 @@ Each requirement has an ID that tests and `docs/STATUS.md` can refer to.
 
 ### Dashboard
 
-- **D1** Four headline figures: open pipeline value, expected revenue, revenue won this month (with the change on last month), and deals won this month.
-- **D2** A line chart of revenue won per month over the last 12 months, including this one, by close date of Won deals.
+- **D1** Four headline figures in one band: open pipeline value (with a bar split by stage), expected revenue (with its share of open value), revenue won this month (with the change on last month, month to date), and deals won this month (with lost this month and won last month).
+- **D2** A line chart of revenue won per month over the last 12 months, including this one, by close date of Won deals, with the 12-month total.
 - **D3** A bar chart of deals won and lost per month over the same 12 months.
-- **D4** A pipeline visual: one bar per open stage, its length showing value, with its count, value and expected revenue.
-- **D5** A sales funnel: the value reaching each stage from New to Won (see Concern 5), with the conversion rate between steps.
-- **D6** Follow-ups: the overdue ones (due before today, Raspberry) and the upcoming ones (due in the next 7 days), each with a "Done" button and a link to its contact or deal.
-- **D7** Recent activity: the 10 latest entries, stage changes included, each linking to its record.
+- **D4** A pipeline visual: a donut of open value by stage, with the open value and expected revenue in its middle, and a legend giving each stage's count, value and expected revenue.
+- **D5** A sales funnel: a funnel shape of the value reaching each stage from New to Won (see Concern 5), with each step's share of the one before.
+- **D6** Follow-ups, in the Today column: the overdue ones (due before today, Raspberry) and the upcoming ones (due in the next 7 days), each with a checkbox that marks it done and a link to its contact or deal.
+- **D7** Recent activity, in the Today column: the 10 latest entries, stage changes included, each linking to its record.
 - **D8** All figures are computed from the database on each visit. Marking a deal Won or adding a follow-up shows up next time the dashboard loads.
 
 ### Pipeline
 
 - **P1** Six columns in stage order: New, Qualified, Proposal, Negotiation, Won, Lost.
-- **P2** A card shows the deal name, organization, value, probability, close date, and the Late tag when late. Clicking it opens the deal's page.
+- **P2** A card shows the deal name, organization, value, close date, and its probability as a small ring in the stage colour. A late card is marked as in R6. Clicking it opens the deal's page.
 - **P3** Dragging a card to another column changes the stage (applying R4, R5 and A4). Dragging within or across columns drops it exactly where it's let go, and it stays there after a refresh.
-- **P4** The board heading shows open total value and expected revenue. Each column heading shows its count, total value and expected revenue. All update as soon as a card moves, before the server replies.
-- **P5** Each column has a "+" button that opens the deal form with that stage set.
+- **P4** The page heading shows the number of open deals, open value and expected revenue, and a bar under it shows each open stage's share of open value. Each column heading shows its count, total value and expected revenue (Won: "Last 12 months"; Lost: "Not counted"). All update as soon as a card moves, before the server replies.
+- **P5** Each column ends with an "Add deal" button that opens the deal form with that stage set.
 - **P6** Dragging works with mouse and keyboard.
 - **P7** If saving a move fails, the card goes back and an error message shows.
 
@@ -102,7 +103,7 @@ Popular, well-supported libraries rather than custom code:
 | Routing | React Router |
 | Server data and caching | TanStack Query |
 | Data tables (sort, search) | TanStack Table |
-| Charts | Recharts |
+| Charts (line, bars, donut, funnel) | Recharts |
 | Drag and drop | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) |
 | Dialogs, dropdowns, selects | Radix UI primitives |
 | Searchable dropdown | cmdk, inside a Radix popover |
@@ -157,8 +158,9 @@ The search and sorting in tables happen in the browser, since one person's data 
 frontend/src/
   main.tsx, App.tsx          routes and layout
   api/                       fetch helpers and TanStack Query hooks per resource
-  components/                DataTable, ConfirmDelete, RecordForm fields, Timeline,
-                             ActivityForm, StageBadge, LateTag, Money, EntityPicker
+  components/                IconRail, TodayColumn, DataTable, ConfirmDelete, RecordForm
+                             fields, Timeline, ActivityForm, StageBadge, LateTag, Money,
+                             EntityPicker, ProbabilityRing, DealCard
   pages/                     Dashboard, Organizations, OrganizationDetail, Contacts,
                              ContactDetail, Deals, DealDetail, Pipeline
   lib/                       stages (order, colours, probabilities), format (money, dates)
@@ -169,7 +171,7 @@ Routes: `/` Dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/co
 
 ### Visual design
 
-The brand guidelines come first. Light mode only, designed for screens 1280 px wide and up.
+The brand guidelines come first. Light mode only, designed for screens 1280 px wide and up. The reference is mockup C: `docs/mockups/c-dashboard.html` and `docs/mockups/c-pipeline.html`, with screenshots beside them. Where this section and the mockup disagree, this section wins.
 
 **Tokens**
 
@@ -187,23 +189,35 @@ The brand guidelines come first. Light mode only, designed for screens 1280 px w
 | `--info` | `#118AB2` Cerulean | New, info notes (white text) |
 | `--info-deep` | `#0B6E8F` | Negotiation (white text) |
 | `--alert` | `#EF476F` Raspberry | Late, overdue, delete (white text) |
-| `--lost` | Midnight at 35% | Lost |
-| `--radius` | 14px panels, 10px cards and inputs, 999px tags | |
-| `--shadow` | `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.06)` | Panels and cards, instead of outlines |
+| `--lost` | `#9CB1B7` (Midnight at 35% on white) | Lost |
+| `--radius` | 16px panels and columns, 10px cards, buttons and inputs, 12px icon-rail items, 999px tags | |
+| `--shadow` | `0 1px 2px rgba(7,59,76,.05), 0 6px 18px rgba(7,59,76,.06)` | Panels, columns and the rail, instead of outlines |
 
 Panels have rounded corners, a soft shadow and no outline. No borders on one edge of a panel and no line across the top of the page. Gradients only as a faint fill under the line chart.
 
-**Type.** Instrument Sans for headings and body: page titles 28px semibold, panel titles 16px semibold, body 14px. Instrument Serif in one place: the short line under the Dashboard title, such as "Your sales, at a glance." JetBrains Mono for money, percentages, counts and dates in tables.
+**Type.** Instrument Sans for headings and body: page titles 26px semibold, panel titles 15px semibold, body 14px. Instrument Serif in one place: italic, beside the Dashboard title, "Your sales, at a glance." JetBrains Mono for money, percentages, counts and dates, and for chart axes.
 
-**Layout.** A fixed sidebar 232px wide on Midnight, with Sea Mist text: the Accountable wordmark, then Dashboard, Pipeline, Deals, Contacts, Organizations, with Lucide icons. The current item is a Sea Green pill with Midnight text. The main area has a page heading row (title on the left, search and Add button on the right) and a 24px grid of panels.
+**Layout.** A fixed white icon rail 76px wide on the left, full height, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A". Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are muted Midnight. The main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
 
-**Dashboard.** Top row: four figure panels, each with a big Mono figure, a label, and a small sparkline or change indicator. Second row: the revenue line chart (two-thirds) beside the pipeline-by-stage bars (one-third). Third row: won and lost bar chart (Sea Green and muted Midnight) beside the funnel, drawn as stacked tapering bars in stage colours with conversion rates between them. Bottom row: follow-ups (overdue first, Raspberry dot) beside recent activity. Charts use the stage colours, light gridlines, Mono axis labels and tooltips on white panels.
+**Dashboard.** Three columns: the rail, the main area, and a white "Today" column 360px wide on the right, full height.
+- Heading row: "Dashboard" with the serif line beside it; today's date ("Saturday 5 Dec 2026") and "+ Add deal" on the right.
+- Headline band: one white panel split into four by thin dividers. Each part has a muted label, a big Mono figure (30px), a thin meter bar and a one-line note. Expected revenue is in `--primary-text`; a fall on last month is in Raspberry.
+- Second row, 3 to 2: the revenue line chart (Sea Green line, faint fill, the highest month labelled in a Midnight tooltip, the 12-month total top right) beside the open pipeline donut and its legend.
+- Third row, 2 to 3: won and lost bars (Sea Green and Lost grey) beside the funnel, drawn as stacked trapezoids in stage colours with their value inside and the stage name and step share to the right.
+- Today column: "Today, 5 Dec" title, then three sections with small uppercase headings and counts: Overdue (Raspberry heading, Raspberry checkboxes and dates), Next 7 days, and Recent activity. A follow-up is a checkbox, its text, a link to its record and its due date. A recent entry has a tinted type icon, its text or deal name, stage tags for stage changes, a link and a time.
+- Charts use the stage colours, light gridlines and Mono axis labels.
 
 **Tables.** White panel, 48px rows, row dividers at `--line`, headings in small muted uppercase. Money right-aligned in Mono. Stage and status shown as pill tags in their colours. Row actions (Edit, Delete) as icon buttons that show on row hover and on focus. Contacts have a status filter as a segmented control: All, Lead, Qualified, Customer.
 
 **Record pages.** A heading panel with the name, key facts and Edit and Delete buttons. Then two columns: linked records on the left (organization, contacts, deals as compact lists) and the timeline on the right with a "Log activity" button. Timeline entries have a coloured type icon on a vertical line; stage changes show both stage tags; follow-ups show their due date, in Raspberry when overdue, with a Done checkbox.
 
-**Pipeline.** A heading row with open value and expected revenue. Six columns, each a light panel with a coloured dot, the stage name, count, total and expected revenue, and a "+" button. Cards are white, 10px radius, soft shadow, with the deal name in semibold, the organization muted, value in Mono, and probability and close date on one line. A late card has a Raspberry "Late" tag and its close date in Raspberry. While dragging, the card lifts with a larger shadow and the drop spot shows as a gap.
+**Pipeline.** A heading row: "Pipeline" on the left; open deals, open value, expected revenue (in `--primary-text`) and "+ Add deal" on the right. Below it, a slim panel with a rounded bar split by each open stage's share of open value, and the hint "Drag a card to change its stage or its place". Then six equal columns, each a white panel:
+- The column heading is filled with the stage colour and its ink: the stage name in bold, the count in a small pill, the total value in Mono 18px, and the expected revenue (or "Last 12 months" / "Not counted") under it.
+- Cards sit inside the column on the page-background colour, 10px radius, no shadow: the deal name in semibold 13px, the organization muted, the probability ring top right, and the value and close date ("8 Apr '27") on the bottom line.
+- A late card is tinted Raspberry at 8% and shows "Late · 28 Nov" in Raspberry.
+- Won and Lost show "N more below" when the column scrolls.
+- Each column ends with a dashed "+ Add deal" button.
+- While dragging, the card turns white, lifts with a larger shadow and tilts slightly, and the drop spot shows as a Sea Green tinted gap.
 
 **Forms and dialogs.** Radix dialogs on a Midnight 40% overlay, 520px wide. Labels above fields; required fields marked. Primary action in Sea Green, delete in Raspberry. Errors in plain words under the field, such as "Enter a name".
 
