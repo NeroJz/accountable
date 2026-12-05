@@ -24,7 +24,7 @@ Your data lives in `data/accountable.db`.
 
 ## Progress
 
-Following `docs/plan.md`.
+Following `docs/changes/mvp/plan.md`.
 
 - Phase 1, skeleton: done. `npm run dev` serves the app with `/api/health`; `npm test` runs pytest, Vitest and Playwright (installed Chrome).
 - Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 73 pytest tests.
@@ -64,7 +64,6 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 
 ## Docs
 
-- `docs/intent.md`: intent clarified with the user.
-- `docs/spec.md`: requirements and design for the MVP, with open concerns at the top.
+- `docs/spec.md`: the whole product as it stands today: problem, requirements and design.
 - `docs/mockups/`: three design directions; C was chosen and written into the spec.
-- `docs/plan.md`: files, order of work in 12 phases, risks and proof.
+- `docs/changes/mvp/`: the MVP's intent and plan (files, order of work in 12 phases, risks and proof).
