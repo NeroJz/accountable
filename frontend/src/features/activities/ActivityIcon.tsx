@@ -8,13 +8,22 @@ const LOOK = {
   stage_change: { icon: ArrowRight, background: 'rgba(6, 214, 160, .16)', color: '#04A57B' },
 }
 
-export const TYPE_LABEL: Record<ActivityType, string> = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change' }
+export const TYPE_LABEL: Record<ActivityType, string> = {
+  note: 'Note',
+  call: 'Call',
+  email: 'Email',
+  stage_change: 'Stage change',
+}
 
 /** An activity's type as a small tinted icon. */
 export function ActivityIcon({ type }: { type: ActivityType }) {
   const { icon: Icon, background, color } = LOOK[type]
   return (
-    <span className="activity-icon" style={{ color, backgroundColor: '#fff', boxShadow: `inset 0 0 0 28px ${background}` }} title={TYPE_LABEL[type]}>
+    <span
+      className="activity-icon"
+      style={{ color, backgroundColor: '#fff', boxShadow: `inset 0 0 0 28px ${background}` }}
+      title={TYPE_LABEL[type]}
+    >
       <Icon size={14} />
     </span>
   )

@@ -4,7 +4,14 @@ export type Stage = (typeof STAGES)[number]
 export const OPEN_STAGES: Stage[] = ['new', 'qualified', 'proposal', 'negotiation']
 
 /** Default probability of close for each stage (R4). The same as backend/crm/stages.py. */
-export const PROBABILITY: Record<Stage, number> = { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 }
+export const PROBABILITY: Record<Stage, number> = {
+  new: 10,
+  qualified: 25,
+  proposal: 50,
+  negotiation: 75,
+  won: 100,
+  lost: 0,
+}
 
 export const STAGE_LABEL: Record<Stage, string> = {
   new: 'New',

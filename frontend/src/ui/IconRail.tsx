@@ -7,11 +7,20 @@ export type RailItem = { to: string; label: string; icon: LucideIcon }
 export function IconRail({ items }: { items: RailItem[] }) {
   return (
     <aside className="rail">
-      <div className="mark" aria-label="Accountable">A</div>
+      <div className="mark" aria-label="Accountable">
+        A
+      </div>
       <nav aria-label="Sections">
         {items.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `rail-item${isActive ? ' active' : ''}`}>
-            <span className="icon"><Icon size={20} strokeWidth={1.8} /></span>
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) => `rail-item${isActive ? ' active' : ''}`}
+          >
+            <span className="icon">
+              <Icon size={20} strokeWidth={1.8} />
+            </span>
             {label}
           </NavLink>
         ))}

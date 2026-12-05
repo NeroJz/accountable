@@ -42,7 +42,10 @@ export function useContacts(status?: Status) {
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: ['contacts', id], queryFn: () => api<ContactDetail>(`/contacts/${id}`) })
+  return useQuery({
+    queryKey: ['contacts', id],
+    queryFn: () => api<ContactDetail>(`/contacts/${id}`),
+  })
 }
 
 export function useContactImpact(id: number | null) {
@@ -58,12 +61,17 @@ export function useSaveContact() {
   const refresh = useRefreshAll()
   return useMutation({
     mutationFn: ({ id, body }: { id?: number; body: ContactInput }) =>
-      id ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body }) : api<Contact>('/contacts', { method: 'POST', body }),
+      id
+        ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body })
+        : api<Contact>('/contacts', { method: 'POST', body }),
     onSuccess: () => refresh(),
   })
 }
 
 export function useDeleteContact() {
   const refresh = useRefreshAll()
-  return useMutation({ mutationFn: (id: number) => api<void>(`/contacts/${id}`, { method: 'DELETE' }), onSuccess: (_, id) => refresh(['contacts', id]) })
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/contacts/${id}`, { method: 'DELETE' }),
+    onSuccess: (_, id) => refresh(['contacts', id]),
+  })
 }

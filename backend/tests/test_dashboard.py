@@ -15,14 +15,70 @@ def data():
     add_deal("Prop A", stage="proposal", value=40000, probability=50, furthest_stage="proposal")
     add_deal("Neg A", stage="negotiation", value=8000, probability=80, furthest_stage="negotiation")
     add_deal("Back to New", stage="new", value=2000, probability=10, furthest_stage="proposal")
-    add_deal("Won June", stage="won", value=30000, probability=100, close_date=d(2026, 6, 3), furthest_stage="negotiation")
-    add_deal("Won June 2", stage="won", value=5000, probability=100, close_date=d(2026, 6, 15), furthest_stage="proposal")
-    add_deal("Won May early", stage="won", value=12000, probability=100, close_date=d(2026, 5, 10), furthest_stage="new")
-    add_deal("Won May late", stage="won", value=7000, probability=100, close_date=d(2026, 5, 20), furthest_stage="new")
-    add_deal("Won last July", stage="won", value=1000, probability=100, close_date=d(2025, 7, 1), furthest_stage="new")
-    add_deal("Won too old", stage="won", value=900, probability=100, close_date=d(2025, 6, 30), furthest_stage="new")
-    add_deal("Lost June", stage="lost", value=6000, probability=0, close_date=d(2026, 6, 1), furthest_stage="qualified")
-    add_deal("Lost Feb", stage="lost", value=4000, probability=0, close_date=d(2026, 2, 11), furthest_stage="new")
+    add_deal(
+        "Won June",
+        stage="won",
+        value=30000,
+        probability=100,
+        close_date=d(2026, 6, 3),
+        furthest_stage="negotiation",
+    )
+    add_deal(
+        "Won June 2",
+        stage="won",
+        value=5000,
+        probability=100,
+        close_date=d(2026, 6, 15),
+        furthest_stage="proposal",
+    )
+    add_deal(
+        "Won May early",
+        stage="won",
+        value=12000,
+        probability=100,
+        close_date=d(2026, 5, 10),
+        furthest_stage="new",
+    )
+    add_deal(
+        "Won May late",
+        stage="won",
+        value=7000,
+        probability=100,
+        close_date=d(2026, 5, 20),
+        furthest_stage="new",
+    )
+    add_deal(
+        "Won last July",
+        stage="won",
+        value=1000,
+        probability=100,
+        close_date=d(2025, 7, 1),
+        furthest_stage="new",
+    )
+    add_deal(
+        "Won too old",
+        stage="won",
+        value=900,
+        probability=100,
+        close_date=d(2025, 6, 30),
+        furthest_stage="new",
+    )
+    add_deal(
+        "Lost June",
+        stage="lost",
+        value=6000,
+        probability=0,
+        close_date=d(2026, 6, 1),
+        furthest_stage="qualified",
+    )
+    add_deal(
+        "Lost Feb",
+        stage="lost",
+        value=4000,
+        probability=0,
+        close_date=d(2026, 2, 11),
+        furthest_stage="new",
+    )
 
 
 def get(client):

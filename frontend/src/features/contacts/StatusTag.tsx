@@ -1,6 +1,10 @@
 import type { Status } from './api'
 
-export const STATUS_LABEL: Record<Status, string> = { lead: 'Lead', qualified: 'Qualified', customer: 'Customer' }
+export const STATUS_LABEL: Record<Status, string> = {
+  lead: 'Lead',
+  qualified: 'Qualified',
+  customer: 'Customer',
+}
 
 const STYLE: Record<Status, { background: string; color: string }> = {
   lead: { background: 'rgba(17, 138, 178, .14)', color: '#0B6E8F' },
@@ -10,5 +14,9 @@ const STYLE: Record<Status, { background: string; color: string }> = {
 
 /** A contact's status as a pill tag. */
 export function StatusTag({ status }: { status: Status }) {
-  return <span className="tag" style={STYLE[status]}>{STATUS_LABEL[status]}</span>
+  return (
+    <span className="tag" style={STYLE[status]}>
+      {STATUS_LABEL[status]}
+    </span>
+  )
 }

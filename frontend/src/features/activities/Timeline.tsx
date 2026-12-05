@@ -29,10 +29,13 @@ export function Timeline({ entries, context }: Props) {
           <Plus size={16} /> Log activity
         </button>
       </div>
-      {entries.length === 0 && <p className="empty">Nothing logged yet. Log a call, email or note to start the history.</p>}
+      {entries.length === 0 && (
+        <p className="empty">Nothing logged yet. Log a call, email or note to start the history.</p>
+      )}
       <ol className="timeline">
         {entries.map((entry) => {
-          const overdue = !entry.done && entry.follow_up_date !== null && entry.follow_up_date < today
+          const overdue =
+            !entry.done && entry.follow_up_date !== null && entry.follow_up_date < today
           return (
             <li key={entry.id} className="timeline-entry">
               <ActivityIcon type={entry.type} />
@@ -47,20 +50,46 @@ export function Timeline({ entries, context }: Props) {
                 <p className="small muted">
                   <span className="mono">{dateTime(entry.occurred_at)}</span>
                   {context.kind === 'contact' && entry.deal_id && (
-                    <><span className="sep">·</span><Link className="link" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link></>
+                    <>
+                      <span className="sep">·</span>
+                      <Link className="link" to={`/deals/${entry.deal_id}`}>
+                        {entry.deal_name}
+                      </Link>
+                    </>
                   )}
                   {context.kind === 'deal' && entry.contact_id && (
-                    <><span className="sep">·</span><Link className="link" to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link></>
+                    <>
+                      <span className="sep">·</span>
+                      <Link className="link" to={`/contacts/${entry.contact_id}`}>
+                        {entry.contact_name}
+                      </Link>
+                    </>
                   )}
                 </p>
-                {entry.follow_up_date && <FollowUpCheck key={`${entry.id}-${entry.done}`} entry={entry} overdue={overdue} />}
+                {entry.follow_up_date && (
+                  <FollowUpCheck
+                    key={`${entry.id}-${entry.done}`}
+                    entry={entry}
+                    overdue={overdue}
+                  />
+                )}
               </div>
               {entry.type !== 'stage_change' && (
                 <div className="timeline-actions">
-                  <button type="button" className="icon-btn" aria-label={`Edit activity: ${entry.description}`} onClick={() => setEditing(entry)}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Edit activity: ${entry.description}`}
+                    onClick={() => setEditing(entry)}
+                  >
                     <Pencil size={14} />
                   </button>
-                  <button type="button" className="icon-btn danger" aria-label={`Delete activity: ${entry.description}`} onClick={() => setDeleting(entry)}>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    aria-label={`Delete activity: ${entry.description}`}
+                    onClick={() => setDeleting(entry)}
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -70,7 +99,12 @@ export function Timeline({ entries, context }: Props) {
         })}
       </ol>
       <ActivityForm open={logging} onOpenChange={setLogging} context={context} />
-      <ActivityForm open={editing !== null} onOpenChange={() => setEditing(null)} context={context} activity={editing ?? undefined} />
+      <ActivityForm
+        open={editing !== null}
+        onOpenChange={() => setEditing(null)}
+        context={context}
+        activity={editing ?? undefined}
+      />
       {deleting && (
         <ConfirmDelete
           open

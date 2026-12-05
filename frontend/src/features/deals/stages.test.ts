@@ -10,7 +10,14 @@ test('stage order and open stages', () => {
 })
 
 test('default probabilities match the backend', () => {
-  expect(PROBABILITY).toEqual({ new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 })
+  expect(PROBABILITY).toEqual({
+    new: 10,
+    qualified: 25,
+    proposal: 50,
+    negotiation: 75,
+    won: 100,
+    lost: 0,
+  })
 })
 
 test('labels and colours, with Raspberry kept for alerts', () => {

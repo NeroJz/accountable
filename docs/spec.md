@@ -159,6 +159,7 @@ browser  --(Vite dev server :5173, proxies /api)-->  FastAPI :8000  -->  SQLite 
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Pydantic |
 | Database migrations | Alembic |
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
+| Code checks | Prettier, ESLint (typescript-eslint, React Hooks, jsx-a11y), tsc (TypeScript 6.0, the newest typescript-eslint supports), ruff, ty, gitleaks |
 
 ### Data model
 
@@ -298,7 +299,12 @@ Root `package.json`, with `frontend/` as a workspace:
 
 - `npm run dev`: `uv sync`, then backend (Uvicorn with reload) and frontend (Vite) together through concurrently.
 - `npm run seed`: `uv run python -m backend.seed`.
-- `npm test`: backend tests, frontend tests, then end-to-end tests; stops at the first failure.
+- `npm test`: backend tests, frontend tests, then end-to-end tests; stops at the first failure. Unit tests fail below 80% coverage.
+- `npm run check`: every check below, then `npm test`; stops at the first failure. `npm run check:quick` skips the end-to-end tests.
+  - Frontend: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules, complexity at most 15), `tsc -b`.
+  - Backend: `ruff format --check`, `ruff check` (defaults plus C901, complexity at most 15), `ty check`.
+  - gitleaks over the git history and the working folder; the git-ignored `.env` is allowed.
+- `npm run format`: Prettier and ruff format rewrite the code.
 
 `docs/STATUS.md` lists the prerequisites (Node.js, uv, and Google Chrome for the end-to-end tests) and the one-time `npm install`. After that, everything works offline.
 

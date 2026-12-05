@@ -4,7 +4,10 @@ from backend.tests.conftest import add_activity, add_contact, add_deal, add_org,
 
 def test_create_starts_as_lead(client):
     org_id = add_org("Acme")
-    response = client.post("/api/contacts", json={"name": "Ann Lee", "organization_id": org_id, "email": "ann@acme.com"})
+    response = client.post(
+        "/api/contacts",
+        json={"name": "Ann Lee", "organization_id": org_id, "email": "ann@acme.com"},
+    )
     assert response.status_code == 201
     contact = response.json()
     assert contact["status"] == "lead"
@@ -24,7 +27,9 @@ def test_name_is_required(client):
 
 def test_bad_status_and_unknown_organization_are_refused(client):
     assert client.post("/api/contacts", json={"name": "A", "status": "friend"}).status_code == 422
-    assert client.post("/api/contacts", json={"name": "A", "organization_id": 99}).status_code == 422
+    assert (
+        client.post("/api/contacts", json={"name": "A", "organization_id": 99}).status_code == 422
+    )
 
 
 def test_filter_by_status(client):
@@ -49,7 +54,9 @@ def test_get_includes_organization_and_deals(client):
 
 def test_update(client):
     contact_id = add_contact()
-    response = client.patch(f"/api/contacts/{contact_id}", json={"status": "customer", "job_title": "CFO"})
+    response = client.patch(
+        f"/api/contacts/{contact_id}", json={"status": "customer", "job_title": "CFO"}
+    )
     assert response.json()["status"] == "customer"
     assert response.json()["job_title"] == "CFO"
     assert response.json()["name"] == "Ann Lee"
@@ -57,7 +64,12 @@ def test_update(client):
 
 def test_clear_organization(client):
     contact_id = add_contact(organization_id=add_org())
-    assert client.patch(f"/api/contacts/{contact_id}", json={"organization_id": None}).json()["organization_id"] is None
+    assert (
+        client.patch(f"/api/contacts/{contact_id}", json={"organization_id": None}).json()[
+            "organization_id"
+        ]
+        is None
+    )
 
 
 def test_delete_impact_counts(client):
@@ -65,7 +77,10 @@ def test_delete_impact_counts(client):
     deal_id = add_deal(contact_id=contact_id)
     add_activity(contact_id=contact_id)
     add_activity(contact_id=contact_id, deal_id=deal_id)
-    assert client.get(f"/api/contacts/{contact_id}/delete-impact").json() == {"deals": 1, "activities": 1}
+    assert client.get(f"/api/contacts/{contact_id}/delete-impact").json() == {
+        "deals": 1,
+        "activities": 1,
+    }
 
 
 def test_delete_unlinks_and_removes_orphan_activities(client):

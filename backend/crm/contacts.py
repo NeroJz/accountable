@@ -3,15 +3,15 @@
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import clock
-from backend.db import activities, connection, contacts, deals, organizations
 from backend.crm.activities import Activity, delete_orphan_activities, timeline
 from backend.crm.common import Name, OptionalText, get_or_404, refuse_nulls, require_link
 from backend.crm.deals import Deal, list_deals
+from backend.db import Conn, activities, contacts, deals, organizations
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -76,7 +76,7 @@ def _get(conn: Connection, contact_id: int) -> dict:
 
 
 @router.get("", response_model=list[Contact])
-def list_contacts(status: Status | None = None, conn: Connection = Depends(connection)):
+def list_contacts(conn: Conn, status: Status | None = None):
     query = _contacts_query().order_by(contacts.c.name)
     if status:
         query = query.where(contacts.c.status == status)
@@ -84,17 +84,23 @@ def list_contacts(status: Status | None = None, conn: Connection = Depends(conne
 
 
 @router.post("", status_code=201, response_model=Contact)
-def create_contact(body: ContactIn, conn: Connection = Depends(connection)):
+def create_contact(body: ContactIn, conn: Conn):
     require_link(conn, organizations, body.organization_id, "Organization")
-    new_id = conn.execute(insert(contacts).values(**body.model_dump(), created_at=clock.now())).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(contacts)
+        .values(**body.model_dump(), created_at=clock.now())
+        .returning(contacts.c.id)
+    ).scalar_one()
     return _get(conn, new_id)
 
 
 @router.get("/{contact_id}", response_model=ContactDetail)
-def get_contact(contact_id: int, conn: Connection = Depends(connection)):
+def get_contact(contact_id: int, conn: Conn):
     contact = _get(conn, contact_id)
     contact["organization"] = (
-        {"id": contact["organization_id"], "name": contact["organization_name"]} if contact["organization_id"] else None
+        {"id": contact["organization_id"], "name": contact["organization_name"]}
+        if contact["organization_id"]
+        else None
     )
     contact["deals"] = list_deals(conn, deals.c.contact_id == contact_id)
     contact["timeline"] = timeline(conn, activities.c.contact_id, contact_id)
@@ -102,7 +108,7 @@ def get_contact(contact_id: int, conn: Connection = Depends(connection)):
 
 
 @router.patch("/{contact_id}", response_model=Contact)
-def update_contact(contact_id: int, body: ContactPatch, conn: Connection = Depends(connection)):
+def update_contact(contact_id: int, body: ContactPatch, conn: Conn):
     get_or_404(conn, contacts, contact_id, "Contact")
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "name", "status")
@@ -113,9 +119,11 @@ def update_contact(contact_id: int, body: ContactPatch, conn: Connection = Depen
 
 
 @router.get("/{contact_id}/delete-impact", response_model=DeleteImpact)
-def contact_delete_impact(contact_id: int, conn: Connection = Depends(connection)):
+def contact_delete_impact(contact_id: int, conn: Conn):
     get_or_404(conn, contacts, contact_id, "Contact")
-    deal_count = conn.scalar(select(func.count()).select_from(deals).where(deals.c.contact_id == contact_id))
+    deal_count = conn.scalar(
+        select(func.count()).select_from(deals).where(deals.c.contact_id == contact_id)
+    )
     activity_count = conn.scalar(
         select(func.count())
         .select_from(activities)
@@ -125,7 +133,7 @@ def contact_delete_impact(contact_id: int, conn: Connection = Depends(connection
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, conn: Connection = Depends(connection)):
+def delete_contact(contact_id: int, conn: Conn):
     """Delete a contact, unlinking its deals and activities, then drop activities left with no links (R8)."""
     get_or_404(conn, contacts, contact_id, "Contact")
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))

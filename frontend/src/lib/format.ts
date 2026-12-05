@@ -1,6 +1,10 @@
 import { format, parseISO } from 'date-fns'
 
-const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const dollars = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+})
 
 /** Money in whole US dollars, such as $48,000. */
 export function money(value: number): string {

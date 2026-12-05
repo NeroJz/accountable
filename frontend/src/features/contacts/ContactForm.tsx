@@ -11,25 +11,34 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; contact?: C
 /** Add or edit a contact (R2). The organization is optional; status starts as lead. */
 export function ContactForm({ open, onOpenChange, contact }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={contact ? 'Edit contact' : 'Add contact'}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={contact ? 'Edit contact' : 'Add contact'}
+    >
       {open && <FormBody contact={contact} onDone={() => onOpenChange(false)} />}
     </Dialog>
   )
 }
 
-function FormBody({ contact, onDone }: { contact?: Contact; onDone: () => void }) {
-  const [form, setForm] = useState<ContactInput>({
+/** The form's starting values: the contact's own, or blanks for a new lead. */
+function initialForm(contact?: Contact): ContactInput {
+  return {
     name: contact?.name ?? '',
     email: contact?.email ?? '',
     phone: contact?.phone ?? '',
     job_title: contact?.job_title ?? '',
     organization_id: contact?.organization_id ?? null,
     status: contact?.status ?? 'lead',
-  })
+  }
+}
+
+function FormBody({ contact, onDone }: { contact?: Contact; onDone: () => void }) {
+  const [form, setForm] = useState<ContactInput>(() => initialForm(contact))
   const [nameError, setNameError] = useState('')
-  const organizations = useOrganizations()
   const save = useSaveContact()
-  const set = <K extends keyof ContactInput>(key: K, value: ContactInput[K]) => setForm((f) => ({ ...f, [key]: value }))
+  const set = <K extends keyof ContactInput>(key: K, value: ContactInput[K]) =>
+    setForm((f) => ({ ...f, [key]: value }))
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -40,29 +49,45 @@ function FormBody({ contact, onDone }: { contact?: Contact; onDone: () => void }
   return (
     <form className="form" onSubmit={submit} noValidate>
       <Field label="Name" htmlFor="contact-name" required error={nameError}>
-        <TextInput id="contact-name" value={form.name} onChange={(e) => { set('name', e.target.value); setNameError('') }} autoFocus />
+        <TextInput
+          id="contact-name"
+          value={form.name}
+          onChange={(e) => {
+            set('name', e.target.value)
+            setNameError('')
+          }}
+          data-autofocus
+        />
       </Field>
       <div className="form-row">
         <Field label="Email" htmlFor="contact-email">
-          <TextInput id="contact-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <TextInput
+            id="contact-email"
+            type="email"
+            value={form.email}
+            onChange={(e) => set('email', e.target.value)}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone">
-          <TextInput id="contact-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+          <TextInput
+            id="contact-phone"
+            value={form.phone}
+            onChange={(e) => set('phone', e.target.value)}
+          />
         </Field>
       </div>
       <Field label="Job title" htmlFor="contact-job">
-        <TextInput id="contact-job" value={form.job_title} onChange={(e) => set('job_title', e.target.value)} />
+        <TextInput
+          id="contact-job"
+          value={form.job_title}
+          onChange={(e) => set('job_title', e.target.value)}
+        />
       </Field>
       <div className="form-row">
         <Field label="Organization" htmlFor="contact-org">
-          <EntityPicker
-            id="contact-org"
+          <OrganizationPicker
             value={form.organization_id}
             onChange={(id) => set('organization_id', id)}
-            groups={[{ heading: 'Organizations', options: (organizations.data ?? []).map((o) => ({ id: o.id, label: o.name, hint: o.industry })) }]}
-            placeholder="No organization"
-            searchPlaceholder="Search organizations"
-            clearable
           />
         </Field>
         <Field label="Status" htmlFor="contact-status">
@@ -76,11 +101,40 @@ function FormBody({ contact, onDone }: { contact?: Contact; onDone: () => void }
       </div>
       {save.error && <p className="error-banner">{save.error.message}</p>}
       <div className="dialog-actions">
-        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
+        <button type="button" className="btn ghost" onClick={onDone}>
+          Cancel
+        </button>
         <button type="submit" className="btn primary" disabled={save.isPending}>
           {contact ? 'Save changes' : 'Add contact'}
         </button>
       </div>
     </form>
+  )
+}
+
+/** An optional, searchable choice of organization. */
+function OrganizationPicker({
+  value,
+  onChange,
+}: {
+  value: number | null
+  onChange: (id: number | null) => void
+}) {
+  const organizations = useOrganizations()
+  const options = (organizations.data ?? []).map((o) => ({
+    id: o.id,
+    label: o.name,
+    hint: o.industry,
+  }))
+  return (
+    <EntityPicker
+      id="contact-org"
+      value={value}
+      onChange={onChange}
+      groups={[{ heading: 'Organizations', options }]}
+      placeholder="No organization"
+      searchPlaceholder="Search organizations"
+      clearable
+    />
   )
 }

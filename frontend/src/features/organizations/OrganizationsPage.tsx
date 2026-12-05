@@ -8,11 +8,33 @@ import { DeleteOrganization } from './DeleteOrganization'
 import { OrganizationForm } from './OrganizationForm'
 
 const columns: Column<OrganizationRow>[] = [
-  { id: 'name', header: 'Name', value: (o) => o.name, cell: (o) => <span className="cell-strong">{o.name}</span> },
+  {
+    id: 'name',
+    header: 'Name',
+    value: (o) => o.name,
+    cell: (o) => <span className="cell-strong">{o.name}</span>,
+  },
   { id: 'industry', header: 'Industry', value: (o) => o.industry },
-  { id: 'website', header: 'Website', value: (o) => o.website, cell: (o) => <span className="muted">{o.website}</span> },
-  { id: 'contacts', header: 'Contacts', value: (o) => o.contact_count, align: 'right', cell: (o) => <span className="mono">{o.contact_count}</span> },
-  { id: 'deals', header: 'Deals', value: (o) => o.deal_count, align: 'right', cell: (o) => <span className="mono">{o.deal_count}</span> },
+  {
+    id: 'website',
+    header: 'Website',
+    value: (o) => o.website,
+    cell: (o) => <span className="muted">{o.website}</span>,
+  },
+  {
+    id: 'contacts',
+    header: 'Contacts',
+    value: (o) => o.contact_count,
+    align: 'right',
+    cell: (o) => <span className="mono">{o.contact_count}</span>,
+  },
+  {
+    id: 'deals',
+    header: 'Deals',
+    value: (o) => o.deal_count,
+    align: 'right',
+    cell: (o) => <span className="mono">{o.deal_count}</span>,
+  },
 ]
 
 export function OrganizationsPage() {
@@ -47,7 +69,14 @@ export function OrganizationsPage() {
         emptyText="No organizations yet. Add the companies you work with."
         initialSort={[{ id: 'name', desc: false }]}
       />
-      <OrganizationForm open={adding || editing !== null} onOpenChange={() => { setAdding(false); setEditing(null) }} organization={editing ?? undefined} />
+      <OrganizationForm
+        open={adding || editing !== null}
+        onOpenChange={() => {
+          setAdding(false)
+          setEditing(null)
+        }}
+        organization={editing ?? undefined}
+      />
       <DeleteOrganization organization={deleting} onClose={() => setDeleting(null)} />
     </main>
   )

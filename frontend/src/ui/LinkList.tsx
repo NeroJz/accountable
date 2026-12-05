@@ -1,10 +1,24 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-export type LinkItem = { key: number; to: string; title: string; meta?: ReactNode; aside?: ReactNode }
+export type LinkItem = {
+  key: number
+  to: string
+  title: string
+  meta?: ReactNode
+  aside?: ReactNode
+}
 
 /** A compact panel listing linked records. */
-export function LinkList({ title, items, emptyText }: { title: string; items: LinkItem[]; emptyText: string }) {
+export function LinkList({
+  title,
+  items,
+  emptyText,
+}: {
+  title: string
+  items: LinkItem[]
+  emptyText: string
+}) {
   return (
     <section className="panel">
       <div className="panel-head">

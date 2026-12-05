@@ -17,7 +17,15 @@ type Props = {
 }
 
 /** A searchable dropdown for choosing a linked record. */
-export function EntityPicker({ id, value, onChange, groups, placeholder, searchPlaceholder, clearable }: Props) {
+export function EntityPicker({
+  id,
+  value,
+  onChange,
+  groups,
+  placeholder,
+  searchPlaceholder,
+  clearable,
+}: Props) {
   const [open, setOpen] = useState(false)
   const selected = groups.flatMap((g) => g.options).find((o) => o.id === value)
 
@@ -29,12 +37,22 @@ export function EntityPicker({ id, value, onChange, groups, placeholder, searchP
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <div className="picker">
-        <Popover.Trigger id={id} className="input select-trigger" role="combobox" aria-expanded={open}>
+        <Popover.Trigger
+          id={id}
+          className="input select-trigger"
+          role="combobox"
+          aria-expanded={open}
+        >
           <span className={selected ? '' : 'muted'}>{selected?.label ?? placeholder}</span>
           <ChevronDown size={16} />
         </Popover.Trigger>
         {clearable && selected && (
-          <button type="button" className="icon-btn picker-clear" aria-label="Clear" onClick={() => onChange(null)}>
+          <button
+            type="button"
+            className="icon-btn picker-clear"
+            aria-label="Clear"
+            onClick={() => onChange(null)}
+          >
             <X size={14} />
           </button>
         )}
@@ -42,7 +60,7 @@ export function EntityPicker({ id, value, onChange, groups, placeholder, searchP
       <Popover.Portal>
         <Popover.Content className="menu picker-menu" align="start" sideOffset={4}>
           <Command label={searchPlaceholder}>
-            <Command.Input className="picker-search" placeholder={searchPlaceholder} autoFocus />
+            <Command.Input className="picker-search" placeholder={searchPlaceholder} />
             <Command.List className="picker-list">
               <Command.Empty className="muted picker-empty">No matches</Command.Empty>
               {groups

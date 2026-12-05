@@ -3,7 +3,13 @@ import { Select } from 'radix-ui'
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 
 /** A label above a field, with a required mark and an error in plain words under it. */
-export function Field({ label, htmlFor, required, error, children }: {
+export function Field({
+  label,
+  htmlFor,
+  required,
+  error,
+  children,
+}: {
   label: string
   htmlFor: string
   required?: boolean
@@ -14,10 +20,19 @@ export function Field({ label, htmlFor, required, error, children }: {
     <div className={`field${error ? ' has-error' : ''}`}>
       <label htmlFor={htmlFor}>
         {label}
-        {required && <span className="required" aria-hidden> *</span>}
+        {required && (
+          <span className="required" aria-hidden>
+            {' '}
+            *
+          </span>
+        )}
       </label>
       {children}
-      {error && <p className="field-error" role="alert">{error}</p>}
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
@@ -33,7 +48,12 @@ export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 export type Option = { value: string; label: string }
 
 /** A dropdown of fixed options. */
-export function SelectField({ id, value, onChange, options }: {
+export function SelectField({
+  id,
+  value,
+  onChange,
+  options,
+}: {
   id: string
   value: string
   onChange: (value: string) => void
@@ -43,7 +63,9 @@ export function SelectField({ id, value, onChange, options }: {
     <Select.Root value={value} onValueChange={onChange}>
       <Select.Trigger id={id} className="input select-trigger">
         <Select.Value />
-        <Select.Icon><ChevronDown size={16} /></Select.Icon>
+        <Select.Icon>
+          <ChevronDown size={16} />
+        </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
         <Select.Content className="menu" position="popper" sideOffset={4}>
@@ -51,7 +73,9 @@ export function SelectField({ id, value, onChange, options }: {
             {options.map((option) => (
               <Select.Item key={option.value} value={option.value} className="menu-item">
                 <Select.ItemText>{option.label}</Select.ItemText>
-                <Select.ItemIndicator><Check size={14} /></Select.ItemIndicator>
+                <Select.ItemIndicator>
+                  <Check size={14} />
+                </Select.ItemIndicator>
               </Select.Item>
             ))}
           </Select.Viewport>
@@ -62,7 +86,12 @@ export function SelectField({ id, value, onChange, options }: {
 }
 
 /** A row of options where one is chosen, such as a status filter. */
-export function Segmented({ label, value, onChange, options }: {
+export function Segmented({
+  label,
+  value,
+  onChange,
+  options,
+}: {
   label: string
   value: string
   onChange: (value: string) => void

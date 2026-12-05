@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# The git-ignored .env holds local secrets by design; dependency folders are not ours.
+[[allowlists]]
+paths = ['''(^|/)\.env$''', '''(^|/)node_modules/''', '''(^|/)\.venv/''']

@@ -13,7 +13,11 @@ export function DealCard({ deal, lifted = false }: { deal: Deal; lifted?: boolea
       <ProbabilityRing probability={deal.probability} color={STAGE_COLOR[deal.stage].fill} />
       <div className="foot">
         <Money value={deal.value} className="val" />
-        {deal.close_date && <span className="dt">{deal.late ? `Late · ${dayMonth(deal.close_date)}` : cardDate(deal.close_date)}</span>}
+        {deal.close_date && (
+          <span className="dt">
+            {deal.late ? `Late · ${dayMonth(deal.close_date)}` : cardDate(deal.close_date)}
+          </span>
+        )}
       </div>
     </div>
   )

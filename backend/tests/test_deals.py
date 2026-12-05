@@ -7,7 +7,12 @@ from backend.tests.conftest import TODAY, add_activity, add_contact, add_deal, a
 
 
 def new_deal(client, **values):
-    body = {"name": "Big deal", "organization_id": add_org(), "stage": "proposal", "value": 48000} | values
+    body = {
+        "name": "Big deal",
+        "organization_id": add_org(),
+        "stage": "proposal",
+        "value": 48000,
+    } | values
     response = client.post("/api/deals", json=body)
     assert response.status_code == 201, response.text
     return response.json()
@@ -16,7 +21,9 @@ def new_deal(client, **values):
 def stage_changes(deal_id):
     with db.engine.connect() as conn:
         rows = conn.execute(
-            select(db.activities).where(db.activities.c.deal_id == deal_id, db.activities.c.type == "stage_change")
+            select(db.activities).where(
+                db.activities.c.deal_id == deal_id, db.activities.c.type == "stage_change"
+            )
         ).mappings()
         return [dict(r) for r in rows]
 
@@ -41,7 +48,12 @@ def test_required_fields_and_value(client):
     base = {"name": "D", "organization_id": org_id, "stage": "new", "value": 0}
     assert client.post("/api/deals", json=base).status_code == 201
     for field in ("name", "organization_id", "stage", "value"):
-        assert client.post("/api/deals", json={k: v for k, v in base.items() if k != field}).status_code == 422
+        assert (
+            client.post(
+                "/api/deals", json={k: v for k, v in base.items() if k != field}
+            ).status_code
+            == 422
+        )
     assert client.post("/api/deals", json=base | {"value": -1}).status_code == 422
     assert client.post("/api/deals", json=base | {"name": " "}).status_code == 422
     assert client.post("/api/deals", json=base | {"probability": 101}).status_code == 422
@@ -88,9 +100,13 @@ def test_create_in_won_gets_todays_date(client):
 
 def test_hand_set_values_in_the_same_save_win(client):
     deal = new_deal(client, close_date="2026-09-01")
-    form = {k: deal[k] for k in ("name", "organization_id", "contact_id", "value", "probability", "close_date")}
+    form = {
+        k: deal[k]
+        for k in ("name", "organization_id", "contact_id", "value", "probability", "close_date")
+    }
     updated = client.patch(
-        f"/api/deals/{deal['id']}", json=form | {"stage": "won", "probability": 90, "close_date": "2026-06-10"}
+        f"/api/deals/{deal['id']}",
+        json=form | {"stage": "won", "probability": 90, "close_date": "2026-06-10"},
     ).json()
     assert (updated["probability"], updated["close_date"]) == (90, "2026-06-10")
 
@@ -105,7 +121,8 @@ def test_values_not_sent_take_the_defaults(client):
 def test_hand_set_values_equal_to_the_stored_ones_win(client):
     deal = new_deal(client, close_date="2026-01-10")
     updated = client.patch(
-        f"/api/deals/{deal['id']}", json={"stage": "won", "probability": 50, "close_date": "2026-01-10"}
+        f"/api/deals/{deal['id']}",
+        json={"stage": "won", "probability": 50, "close_date": "2026-01-10"},
     ).json()
     assert (updated["probability"], updated["close_date"]) == (50, "2026-01-10")
 
@@ -124,7 +141,10 @@ def test_moving_back_to_open_keeps_the_date(client):
 
 def test_a_hand_set_probability_is_kept_until_the_stage_changes(client):
     deal = new_deal(client)
-    assert client.patch(f"/api/deals/{deal['id']}", json={"probability": 65}).json()["probability"] == 65
+    assert (
+        client.patch(f"/api/deals/{deal['id']}", json={"probability": 65}).json()["probability"]
+        == 65
+    )
     assert client.patch(f"/api/deals/{deal['id']}", json={"value": 1}).json()["probability"] == 65
     assert stage_changes(deal["id"]) == []
 
@@ -143,7 +163,9 @@ def test_stage_change_adds_one_entry_linked_to_main_contact(client):
 
 def test_furthest_stage_only_moves_forward(client):
     deal = new_deal(client, stage="qualified")
-    furthest = lambda stage: client.patch(f"/api/deals/{deal['id']}", json={"stage": stage}).json()["furthest_stage"]
+    furthest = lambda stage: client.patch(f"/api/deals/{deal['id']}", json={"stage": stage}).json()[
+        "furthest_stage"
+    ]
     assert furthest("negotiation") == "negotiation"
     assert furthest("new") == "negotiation"
     assert furthest("lost") == "negotiation"

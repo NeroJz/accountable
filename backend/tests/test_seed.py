@@ -43,18 +43,29 @@ def test_startup_leaves_existing_data_alone():
 def test_seed_covers_the_spec(client):
     run_seed()
     orgs, contacts, deals, activities = counts()
-    assert (orgs, 30 <= contacts <= 40, 40 <= deals <= 50, 100 <= activities <= 140) == (12, True, True, True)
+    assert (orgs, 30 <= contacts <= 40, 40 <= deals <= 50, 100 <= activities <= 140) == (
+        12,
+        True,
+        True,
+        True,
+    )
 
     deal_rows = client.get("/api/deals").json()
-    assert set(d["stage"] for d in deal_rows) == set(stages.STAGES)
+    assert {d["stage"] for d in deal_rows} == set(stages.STAGES)
     assert 4 <= sum(d["late"] for d in deal_rows) <= 5
     assert all(3000 <= d["value"] <= 120000 for d in deal_rows)
     for d in deal_rows:
         if stages.is_open(d["stage"]):
-            assert stages.OPEN_STAGES.index(d["furthest_stage"]) >= stages.OPEN_STAGES.index(d["stage"])
+            assert stages.OPEN_STAGES.index(d["furthest_stage"]) >= stages.OPEN_STAGES.index(
+                d["stage"]
+            )
 
     contact_rows = client.get("/api/contacts").json()
-    assert Counter(c["status"] for c in contact_rows) == {"lead": 12, "qualified": 12, "customer": 12}
+    assert Counter(c["status"] for c in contact_rows) == {
+        "lead": 12,
+        "qualified": 12,
+        "customer": 12,
+    }
     assert any(c["organization_id"] is None for c in contact_rows)
 
     body = client.get("/api/dashboard").json()

@@ -3,7 +3,9 @@ from backend.tests.conftest import add_activity, add_contact, add_deal, add_org,
 
 
 def test_create_and_get(client):
-    response = client.post("/api/organizations", json={"name": "  Northwind  ", "website": "", "industry": "Retail"})
+    response = client.post(
+        "/api/organizations", json={"name": "  Northwind  ", "website": "", "industry": "Retail"}
+    )
     assert response.status_code == 201
     org = response.json()
     assert org["name"] == "Northwind"
@@ -26,7 +28,10 @@ def test_list_with_counts(client):
     add_contact(organization_id=org_id)
     add_deal(organization_id=org_id)
     rows = client.get("/api/organizations").json()
-    assert [(r["name"], r["contact_count"], r["deal_count"]) for r in rows] == [("Acme", 2, 1), ("Beta", 0, 0)]
+    assert [(r["name"], r["contact_count"], r["deal_count"]) for r in rows] == [
+        ("Acme", 2, 1),
+        ("Beta", 0, 0),
+    ]
 
 
 def test_get_includes_contacts_and_deals(client):

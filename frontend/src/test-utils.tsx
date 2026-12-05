@@ -16,7 +16,9 @@ export function renderWithApp(ui: ReactNode) {
 
 /** Stub fetch with one JSON response for every call, and return the mock. */
 export function stubFetch(body: unknown = {}) {
-  const mock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve(body) })
+  const mock = vi
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve(body) })
   vi.stubGlobal('fetch', mock)
   return mock
 }

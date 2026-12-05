@@ -14,9 +14,17 @@ export function DeleteContact({ contact, onClose, onDeleted }: Props) {
   if (impact.data) {
     const { deals, activities } = impact.data
     const parts = []
-    if (deals) parts.push(`${contact.name} is the main contact on ${plural(deals, 'deal')}. They'll be kept, without a main contact.`)
-    if (activities) parts.push(`${plural(activities, 'activity', 'activities')} linked only to ${contact.name} will be deleted.`)
-    consequences = parts.length ? parts.join(' ') : `${contact.name} has no deals or activities of their own.`
+    if (deals)
+      parts.push(
+        `${contact.name} is the main contact on ${plural(deals, 'deal')}. They'll be kept, without a main contact.`,
+      )
+    if (activities)
+      parts.push(
+        `${plural(activities, 'activity', 'activities')} linked only to ${contact.name} will be deleted.`,
+      )
+    consequences = parts.length
+      ? parts.join(' ')
+      : `${contact.name} has no deals or activities of their own.`
   }
 
   return (
@@ -27,8 +35,14 @@ export function DeleteContact({ contact, onClose, onDeleted }: Props) {
       consequences={consequences}
       pending={remove.isPending}
       error={remove.error?.message}
-      onConfirm={() => remove.mutate(contact.id, { onSuccess: () => { onClose(); onDeleted?.() } })}
+      onConfirm={() =>
+        remove.mutate(contact.id, {
+          onSuccess: () => {
+            onClose()
+            onDeleted?.()
+          },
+        })
+      }
     />
   )
 }
-

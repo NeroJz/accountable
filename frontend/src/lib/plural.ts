@@ -5,5 +5,7 @@ export function plural(count: number, noun: string, nouns = `${noun}s`): string 
 
 /** Join a list as plain English: a, b and c. */
 export function joinAnd(items: string[]): string {
-  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+  return items.length <= 1
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 }

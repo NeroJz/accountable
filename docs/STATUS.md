@@ -19,6 +19,8 @@ Other commands:
 
 - `npm run seed` resets the data to fresh sample data
 - `npm test` runs the backend, frontend and end-to-end tests, using a database of their own
+- `npm run check` runs formatting, lint, type and secret checks, then `npm test`; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting
+- gitleaks must be installed for the checks (`brew install gitleaks`)
 
 Your data lives in `data/accountable.db`.
 
@@ -67,3 +69,11 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 - `docs/spec.md`: the whole product as it stands today: problem, requirements and design.
 - `docs/mockups/`: three design directions; C was chosen and written into the spec.
 - `docs/changes/mvp/`: the MVP's intent and plan (files, order of work in 12 phases, risks and proof).
+
+## Code checks (`harness` branch)
+
+- `npm run check` runs Prettier, ESLint (typescript-eslint, React Hooks, jsx-a11y, complexity at most 15), `tsc -b`, ruff format and ruff check (with C901, at most 15), ty, gitleaks, then `npm test` with at least 80% unit test coverage. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting.
+- TypeScript is pinned to 6.0, because typescript-eslint doesn't yet support TypeScript 7.
+- Fixed to pass the checks, without changing any rule: FastAPI dependencies use `Annotated` (`Conn`); inserts read their id with `RETURNING`; `seed`, `ContactForm` and `DealForm` split into smaller functions; dialogs focus the field marked `data-autofocus` instead of using `autoFocus`; pipeline cards state the button role that dnd-kit already gives them.
+- Frontend unit coverage went from 30% to 99%: 190 Vitest tests. 73 pytest tests at 98%.
+- Found while running the e2e tests: logging an activity in the same minute as a sample entry for later today put it below that entry on the Dashboard, because sample times were capped at the current second and the form records to the minute. Sample times are now capped at the start of the current minute.

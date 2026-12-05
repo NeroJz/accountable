@@ -19,7 +19,13 @@ const columns: Column<Row>[] = [
   { id: 'value', header: 'Value', value: (r) => r.value, align: 'right' },
 ]
 
-function Harness({ onOpen = vi.fn(), sorted = false }: { onOpen?: (row: Row) => void; sorted?: boolean }) {
+function Harness({
+  onOpen = vi.fn(),
+  sorted = false,
+}: {
+  onOpen?: (row: Row) => void
+  sorted?: boolean
+}) {
   const [search, setSearch] = useState('')
   return (
     <>
@@ -40,7 +46,11 @@ function Harness({ onOpen = vi.fn(), sorted = false }: { onOpen?: (row: Row) => 
   )
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent)
 
 test('search filters rows as you type, any text column, case ignored', async () => {
   render(<Harness />)
@@ -64,8 +74,13 @@ test('clicking a heading sorts, a second click reverses, with an arrow', async (
 
 test('numbers sort as numbers', async () => {
   render(<Harness />)
-  await userEvent.click(within(screen.getByRole('columnheader', { name: 'Value' })).getByRole('button'))
-  const values = screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+  await userEvent.click(
+    within(screen.getByRole('columnheader', { name: 'Value' })).getByRole('button'),
+  )
+  const values = screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent)
   expect(values).toEqual(['Brightline Software', 'Northwind Traders', 'atlas Freight'])
 })
 
@@ -89,6 +104,48 @@ test('clicking a row opens it, but row actions do not', async () => {
 test('a table that starts sorted reverses on the first click', async () => {
   render(<Harness sorted />)
   expect(names()).toEqual(['atlas Freight', 'Brightline Software', 'Northwind Traders'])
-  await userEvent.click(within(screen.getByRole('columnheader', { name: 'Name' })).getByRole('button'))
+  await userEvent.click(
+    within(screen.getByRole('columnheader', { name: 'Name' })).getByRole('button'),
+  )
   expect(names()).toEqual(['Northwind Traders', 'Brightline Software', 'atlas Freight'])
+})
+
+test('row actions edit and delete that row', async () => {
+  const onEdit = vi.fn()
+  const onDelete = vi.fn()
+  render(
+    <DataTable
+      rows={rows}
+      columns={columns}
+      search=""
+      onClearSearch={vi.fn()}
+      rowLabel={(r) => r.name}
+      onOpen={vi.fn()}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      emptyText="Nothing yet"
+    />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Edit atlas Freight' }))
+  expect(onEdit).toHaveBeenCalledWith(rows[1])
+  await userEvent.click(screen.getByRole('button', { name: 'Delete Northwind Traders' }))
+  expect(onDelete).toHaveBeenCalledWith(rows[0])
+})
+
+test('an empty table says so', () => {
+  render(
+    <DataTable
+      rows={[]}
+      columns={columns}
+      search=""
+      onClearSearch={vi.fn()}
+      rowLabel={(r) => r.name}
+      onOpen={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      emptyText="Nothing yet"
+    />,
+  )
+  expect(screen.getByText('Nothing yet')).toBeInTheDocument()
+  expect(screen.queryByText(/No matches/)).not.toBeInTheDocument()
 })

@@ -21,7 +21,9 @@ export function ContactPage() {
 
   return (
     <main className="main">
-      <Link className="back-link" to="/contacts"><ArrowLeft size={14} /> Contacts</Link>
+      <Link className="back-link" to="/contacts">
+        <ArrowLeft size={14} /> Contacts
+      </Link>
       {error && <p className="error-banner">{error.message}</p>}
       {contact && (
         <>
@@ -30,9 +32,26 @@ export function ContactPage() {
             tags={<StatusTag status={contact.status} />}
             facts={[
               { label: 'Job title', value: contact.job_title },
-              { label: 'Organization', value: contact.organization && <Link className="link" to={`/organizations/${contact.organization.id}`}>{contact.organization.name}</Link> },
-              { label: 'Email', value: contact.email && <a className="link" href={`mailto:${contact.email}`}>{contact.email}</a> },
-              { label: 'Phone', value: contact.phone && <span className="mono">{contact.phone}</span> },
+              {
+                label: 'Organization',
+                value: contact.organization && (
+                  <Link className="link" to={`/organizations/${contact.organization.id}`}>
+                    {contact.organization.name}
+                  </Link>
+                ),
+              },
+              {
+                label: 'Email',
+                value: contact.email && (
+                  <a className="link" href={`mailto:${contact.email}`}>
+                    {contact.email}
+                  </a>
+                ),
+              },
+              {
+                label: 'Phone',
+                value: contact.phone && <span className="mono">{contact.phone}</span>,
+              },
             ]}
             onEdit={() => setEditing(true)}
             onDelete={() => setDeleting(true)}
@@ -42,7 +61,17 @@ export function ContactPage() {
               <LinkList
                 title="Organization"
                 emptyText="No organization. Edit the contact to choose one."
-                items={contact.organization ? [{ key: contact.organization.id, to: `/organizations/${contact.organization.id}`, title: contact.organization.name }] : []}
+                items={
+                  contact.organization
+                    ? [
+                        {
+                          key: contact.organization.id,
+                          to: `/organizations/${contact.organization.id}`,
+                          title: contact.organization.name,
+                        },
+                      ]
+                    : []
+                }
               />
               <LinkList
                 title="Deals"
@@ -54,7 +83,13 @@ export function ContactPage() {
                   meta: (
                     <>
                       <Money value={d.value} />
-                      {d.close_date && <span className={`mono${d.late ? ' alert-text' : ''}`}> · {d.late ? 'Late · ' : ''}{cardDate(d.close_date)}</span>}
+                      {d.close_date && (
+                        <span className={`mono${d.late ? ' alert-text' : ''}`}>
+                          {' '}
+                          · {d.late ? 'Late · ' : ''}
+                          {cardDate(d.close_date)}
+                        </span>
+                      )}
                     </>
                   ),
                   aside: <StageBadge stage={d.stage} />,
@@ -64,7 +99,11 @@ export function ContactPage() {
             <Timeline entries={contact.timeline} context={{ kind: 'contact', id: contact.id }} />
           </div>
           <ContactForm open={editing} onOpenChange={setEditing} contact={contact} />
-          <DeleteContact contact={deleting ? contact : null} onClose={() => setDeleting(false)} onDeleted={() => navigate('/contacts')} />
+          <DeleteContact
+            contact={deleting ? contact : null}
+            onClose={() => setDeleting(false)}
+            onDeleted={() => navigate('/contacts')}
+          />
         </>
       )}
     </main>

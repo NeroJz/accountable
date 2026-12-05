@@ -10,12 +10,16 @@ export class ApiError extends Error {
 
 function messageFrom(detail: unknown): string {
   if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return detail.map((d: { msg?: string }) => d.msg ?? 'Invalid value').join('. ')
+  if (Array.isArray(detail))
+    return detail.map((d: { msg?: string }) => d.msg ?? 'Invalid value').join('. ')
   return 'Something went wrong'
 }
 
 /** Call the backend JSON API under /api. Throws ApiError on a failed response. */
-export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method: options.method ?? 'GET',
     headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },

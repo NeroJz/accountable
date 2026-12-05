@@ -12,7 +12,10 @@ export function SalesFunnel({ data }: { data: Dashboard }) {
     name: STAGE_LABEL[step.stage],
     fill: STAGE_COLOR[step.stage].fill,
     ink: STAGE_COLOR[step.stage].ink,
-    share: i === 0 ? 'Every deal starts here' : `${percent(step.value, data.funnel[i - 1].value)} of ${STAGE_LABEL[data.funnel[i - 1].stage]}`,
+    share:
+      i === 0
+        ? 'Every deal starts here'
+        : `${percent(step.value, data.funnel[i - 1].value)} of ${STAGE_LABEL[data.funnel[i - 1].stage]}`,
   }))
   return (
     <section className="panel chart-panel">
@@ -23,8 +26,20 @@ export function SalesFunnel({ data }: { data: Dashboard }) {
         </div>
       </div>
       <div className="funnel-wrap">
-        <FunnelChart width={300} height={ROW * steps.length} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-          <Funnel data={steps} dataKey="value" nameKey="name" lastShapeType="rectangle" stroke="#fff" strokeWidth={2} isAnimationActive={false}>
+        <FunnelChart
+          width={300}
+          height={ROW * steps.length}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+        >
+          <Funnel
+            data={steps}
+            dataKey="value"
+            nameKey="name"
+            lastShapeType="rectangle"
+            stroke="#fff"
+            strokeWidth={2}
+            isAnimationActive={false}
+          >
             <LabelList
               dataKey="value"
               content={({ x, y, width, height, value, index }) => (
@@ -33,7 +48,7 @@ export function SalesFunnel({ data }: { data: Dashboard }) {
                   y={Number(y) + Number(height) / 2 + 4}
                   textAnchor="middle"
                   className="funnel-value"
-                  fill={steps[index ?? 0].ink}
+                  fill={steps[index!].ink}
                 >
                   {moneyShort(Number(value))}
                 </text>

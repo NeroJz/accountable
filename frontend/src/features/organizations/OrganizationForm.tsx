@@ -8,7 +8,11 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; organizatio
 /** Add or edit an organization (R1). */
 export function OrganizationForm({ open, onOpenChange, organization }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={organization ? 'Edit organization' : 'Add organization'}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={organization ? 'Edit organization' : 'Add organization'}
+    >
       {open && <FormBody organization={organization} onDone={() => onOpenChange(false)} />}
     </Dialog>
   )
@@ -23,7 +27,8 @@ function FormBody({ organization, onDone }: { organization?: Organization; onDon
   })
   const [nameError, setNameError] = useState('')
   const save = useSaveOrganization()
-  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value })
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [key]: e.target.value })
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -34,7 +39,15 @@ function FormBody({ organization, onDone }: { organization?: Organization; onDon
   return (
     <form className="form" onSubmit={submit} noValidate>
       <Field label="Name" htmlFor="org-name" required error={nameError}>
-        <TextInput id="org-name" value={form.name} onChange={(e) => { set('name')(e); setNameError('') }} autoFocus />
+        <TextInput
+          id="org-name"
+          value={form.name}
+          onChange={(e) => {
+            set('name')(e)
+            setNameError('')
+          }}
+          data-autofocus
+        />
       </Field>
       <div className="form-row">
         <Field label="Website" htmlFor="org-website">
@@ -49,7 +62,9 @@ function FormBody({ organization, onDone }: { organization?: Organization; onDon
       </Field>
       {save.error && <p className="error-banner">{save.error.message}</p>}
       <div className="dialog-actions">
-        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
+        <button type="button" className="btn ghost" onClick={onDone}>
+          Cancel
+        </button>
         <button type="submit" className="btn primary" disabled={save.isPending}>
           {organization ? 'Save changes' : 'Add organization'}
         </button>

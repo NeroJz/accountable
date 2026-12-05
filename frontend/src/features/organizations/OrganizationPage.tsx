@@ -21,7 +21,9 @@ export function OrganizationPage() {
 
   return (
     <main className="main">
-      <Link className="back-link" to="/organizations"><ArrowLeft size={14} /> Organizations</Link>
+      <Link className="back-link" to="/organizations">
+        <ArrowLeft size={14} /> Organizations
+      </Link>
       {error && <p className="error-banner">{error.message}</p>}
       {org && (
         <>
@@ -57,7 +59,13 @@ export function OrganizationPage() {
                 meta: (
                   <>
                     <Money value={d.value} />
-                    {d.close_date && <span className={`mono${d.late ? ' alert-text' : ''}`}> · {d.late ? 'Late · ' : ''}{cardDate(d.close_date)}</span>}
+                    {d.close_date && (
+                      <span className={`mono${d.late ? ' alert-text' : ''}`}>
+                        {' '}
+                        · {d.late ? 'Late · ' : ''}
+                        {cardDate(d.close_date)}
+                      </span>
+                    )}
                   </>
                 ),
                 aside: <StageBadge stage={d.stage} />,
@@ -65,7 +73,11 @@ export function OrganizationPage() {
             />
           </div>
           <OrganizationForm open={editing} onOpenChange={setEditing} organization={org} />
-          <DeleteOrganization organization={deleting ? org : null} onClose={() => setDeleting(false)} onDeleted={() => navigate('/organizations')} />
+          <DeleteOrganization
+            organization={deleting ? org : null}
+            onClose={() => setDeleting(false)}
+            onDeleted={() => navigate('/organizations')}
+          />
         </>
       )}
     </main>

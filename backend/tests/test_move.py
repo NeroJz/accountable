@@ -3,7 +3,9 @@ from backend.tests.test_deals import stage_changes
 
 
 def column(client, stage):
-    return [(d["name"], d["position"]) for d in client.get("/api/deals").json() if d["stage"] == stage]
+    return [
+        (d["name"], d["position"]) for d in client.get("/api/deals").json() if d["stage"] == stage
+    ]
 
 
 def make_columns():
@@ -18,7 +20,9 @@ def deal_id(client, name):
 
 
 def move(client, name, stage, index):
-    response = client.post(f"/api/deals/{deal_id(client, name)}/move", json={"stage": stage, "index": index})
+    response = client.post(
+        f"/api/deals/{deal_id(client, name)}/move", json={"stage": stage, "index": index}
+    )
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -46,7 +50,11 @@ def test_within_a_column_keeps_stage_and_probability_and_adds_no_entry(client):
 def test_move_across_columns_renumbers_both(client):
     make_columns()
     deal = move(client, "B", "proposal", 1)
-    assert (deal["stage"], deal["probability"], deal["furthest_stage"]) == ("proposal", 50, "proposal")
+    assert (deal["stage"], deal["probability"], deal["furthest_stage"]) == (
+        "proposal",
+        50,
+        "proposal",
+    )
     assert column(client, "new") == [("A", 0), ("C", 1), ("D", 2)]
     assert column(client, "proposal") == [("X", 0), ("B", 1), ("Y", 2)]
 
@@ -63,7 +71,9 @@ def test_move_always_applies_defaults_and_logs(client):
     deal = move(client, "Z", "won", 0)
     assert (deal["probability"], deal["close_date"]) == (100, "2026-06-15")
     entries = stage_changes(deal["id"])
-    assert [(e["description"], e["contact_id"]) for e in entries] == [("Moved from Negotiation to Won", contact_id)]
+    assert [(e["description"], e["contact_id"]) for e in entries] == [
+        ("Moved from Negotiation to Won", contact_id)
+    ]
 
 
 def test_order_survives_a_fresh_read(client):

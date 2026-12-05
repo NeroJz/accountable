@@ -5,7 +5,9 @@ from backend.tests.conftest import NOW, add_activity, add_contact, add_deal, row
 
 
 def log(client, **values):
-    response = client.post("/api/activities", json={"type": "call", "description": "Called"} | values)
+    response = client.post(
+        "/api/activities", json={"type": "call", "description": "Called"} | values
+    )
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -24,31 +26,64 @@ def test_log_on_a_deal_and_on_both(client):
     contact_id = add_contact()
     deal_id = add_deal("Big deal", contact_id=contact_id)
     assert log(client, deal_id=deal_id)["deal_name"] == "Big deal"
-    both = log(client, deal_id=deal_id, contact_id=contact_id, type="email", occurred_at="2026-06-14T09:15:00")
+    both = log(
+        client,
+        deal_id=deal_id,
+        contact_id=contact_id,
+        type="email",
+        occurred_at="2026-06-14T09:15:00",
+    )
     assert (both["contact_id"], both["deal_id"], both["type"]) == (contact_id, deal_id, "email")
     assert both["occurred_at"] == "2026-06-14T09:15:00"
 
 
 def test_needs_a_description_a_link_and_a_logged_type(client):
     contact_id = add_contact()
-    assert client.post("/api/activities", json={"type": "call", "description": " ", "contact_id": contact_id}).status_code == 422
-    assert client.post("/api/activities", json={"type": "call", "description": "Hi"}).status_code == 422
-    assert client.post("/api/activities", json={"type": "stage_change", "description": "Hi", "contact_id": contact_id}).status_code == 422
-    assert client.post("/api/activities", json={"type": "call", "description": "Hi", "deal_id": 99}).status_code == 422
+    assert (
+        client.post(
+            "/api/activities", json={"type": "call", "description": " ", "contact_id": contact_id}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post("/api/activities", json={"type": "call", "description": "Hi"}).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/activities",
+            json={"type": "stage_change", "description": "Hi", "contact_id": contact_id},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/activities", json={"type": "call", "description": "Hi", "deal_id": 99}
+        ).status_code
+        == 422
+    )
 
 
 def test_edit_mark_done_and_delete(client):
     activity = log(client, contact_id=add_contact(), follow_up_date="2026-06-20")
-    edited = client.patch(f"/api/activities/{activity['id']}", json={"description": "Called back", "type": "note"}).json()
+    edited = client.patch(
+        f"/api/activities/{activity['id']}", json={"description": "Called back", "type": "note"}
+    ).json()
     assert (edited["description"], edited["type"]) == ("Called back", "note")
-    assert client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()["done"] is True
+    assert (
+        client.patch(f"/api/activities/{activity['id']}", json={"done": True}).json()["done"]
+        is True
+    )
     assert client.delete(f"/api/activities/{activity['id']}").status_code == 204
     assert row(db.activities, activity["id"]) is None
 
 
 def test_edit_cannot_remove_both_links(client):
     activity = log(client, contact_id=add_contact())
-    assert client.patch(f"/api/activities/{activity['id']}", json={"contact_id": None}).status_code == 422
+    assert (
+        client.patch(f"/api/activities/{activity['id']}", json={"contact_id": None}).status_code
+        == 422
+    )
 
 
 def test_stage_change_entries_refuse_edit_and_delete(client):
@@ -71,7 +106,10 @@ def test_timelines_are_newest_first_and_include_stage_changes(client):
     assert deal_timeline[0]["contact_name"] == "Ann"
 
     contact_timeline = client.get(f"/api/contacts/{contact_id}").json()["timeline"]
-    assert [e["description"] for e in contact_timeline] == ["Moved from New to Qualified", "Old call"]
+    assert [e["description"] for e in contact_timeline] == [
+        "Moved from New to Qualified",
+        "Old call",
+    ]
     assert contact_timeline[0]["deal_name"] == "Big deal"
 
 
@@ -83,4 +121,6 @@ def test_deleting_the_deal_removes_activities_left_with_no_links(client):
     client.delete(f"/api/deals/{deal_id}")
     assert row(db.activities, deal_only["id"]) is None
     assert row(db.activities, both["id"])["deal_id"] is None
-    assert [e["id"] for e in client.get(f"/api/contacts/{contact_id}").json()["timeline"]] == [both["id"]]
+    assert [e["id"] for e in client.get(f"/api/contacts/{contact_id}").json()["timeline"]] == [
+        both["id"]
+    ]

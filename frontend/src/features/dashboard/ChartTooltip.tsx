@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 
 /** The Midnight tooltip used by every chart. */
-export function ChartTooltip({ title, rows }: { title: string; rows: { label: string; value: ReactNode; color?: string }[] }) {
+export function ChartTooltip({
+  title,
+  rows,
+}: {
+  title: string
+  rows: { label: string; value: ReactNode; color?: string }[]
+}) {
   return (
     <div className="chart-tooltip">
       <p className="chart-tooltip-title">{title}</p>

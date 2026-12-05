@@ -4,9 +4,21 @@ import type { Deal } from '../deals/api'
 import { DealCard } from './DealCard'
 
 const deal: Deal = {
-  id: 1, name: 'Patient portal', organization_id: 2, organization_name: 'Meridian Health', contact_id: null, contact_name: null,
-  stage: 'qualified', value: 46000, probability: 25, close_date: '2027-04-08', position: 0, furthest_stage: 'qualified',
-  created_at: '2026-11-01T09:00:00', expected_revenue: 11500, late: false,
+  id: 1,
+  name: 'Patient portal',
+  organization_id: 2,
+  organization_name: 'Meridian Health',
+  contact_id: null,
+  contact_name: null,
+  stage: 'qualified',
+  value: 46000,
+  probability: 25,
+  close_date: '2027-04-08',
+  position: 0,
+  furthest_stage: 'qualified',
+  created_at: '2026-11-01T09:00:00',
+  expected_revenue: 11500,
+  late: false,
 }
 
 test('a card shows name, organization, value, card date and probability', () => {
@@ -20,7 +32,9 @@ test('a card shows name, organization, value, card date and probability', () => 
 })
 
 test('a late card shows "Late · date" and the late style', () => {
-  const { container } = render(<DealCard deal={{ ...deal, close_date: '2026-11-28', late: true }} />)
+  const { container } = render(
+    <DealCard deal={{ ...deal, close_date: '2026-11-28', late: true }} />,
+  )
   expect(screen.getByText('Late · 28 Nov')).toBeInTheDocument()
   expect(container.firstChild).toHaveClass('late')
 })

@@ -18,14 +18,39 @@ export function WonLostChart({ data }: { data: Dashboard }) {
           <p>Per month, last 12 months</p>
         </div>
         <div className="legend">
-          <span><i style={{ background: WON }} />Won</span>
-          <span><i style={{ background: LOST }} />Lost</span>
+          <span>
+            <i style={{ background: WON }} />
+            Won
+          </span>
+          <span>
+            <i style={{ background: LOST }} />
+            Lost
+          </span>
         </div>
       </div>
-      <BarChart responsive style={{ width: '100%', height: 250 }} data={points} barGap={2} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
+      <BarChart
+        responsive
+        style={{ width: '100%', height: 250 }}
+        data={points}
+        barGap={2}
+        margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="rgba(7,59,76,.08)" />
-        <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} interval="preserveEnd" minTickGap={6} />
-        <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} width={28} />
+        <XAxis
+          dataKey="label"
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={false}
+          interval="preserveEnd"
+          minTickGap={6}
+        />
+        <YAxis
+          allowDecimals={false}
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={false}
+          width={28}
+        />
         <Tooltip
           cursor={{ fill: 'rgba(7,59,76,.05)', stroke: 'none' }}
           content={({ active, payload }) =>
@@ -40,8 +65,22 @@ export function WonLostChart({ data }: { data: Dashboard }) {
             ) : null
           }
         />
-        <Bar dataKey="won" name="Won" fill={WON} radius={[4, 4, 0, 0]} maxBarSize={12} isAnimationActive={false} />
-        <Bar dataKey="lost" name="Lost" fill={LOST} radius={[4, 4, 0, 0]} maxBarSize={12} isAnimationActive={false} />
+        <Bar
+          dataKey="won"
+          name="Won"
+          fill={WON}
+          radius={[4, 4, 0, 0]}
+          maxBarSize={12}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="lost"
+          name="Lost"
+          fill={LOST}
+          radius={[4, 4, 0, 0]}
+          maxBarSize={12}
+          isAnimationActive={false}
+        />
       </BarChart>
     </section>
   )

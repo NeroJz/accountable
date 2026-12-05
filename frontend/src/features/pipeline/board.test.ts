@@ -1,24 +1,47 @@
 import { expect, test } from 'vitest'
 import type { Deal } from '../deals/api'
 import { PROBABILITY, type Stage } from '../deals/stages'
-import { boardTotals, buildBoard, columnTotals, moveCard, openShares } from './board'
+import { boardTotals, buildBoard, columnTotals, dropTarget, moveCard, openShares } from './board'
 
 const TODAY = '2026-12-05'
 
-function deal(id: number, stage: Stage, position: number, value = 1000, close_date: string | null = '2027-01-10'): Deal {
+function deal(
+  id: number,
+  stage: Stage,
+  position: number,
+  value = 1000,
+  close_date: string | null = '2027-01-10',
+): Deal {
   const probability = PROBABILITY[stage]
   return {
-    id, name: `Deal ${id}`, organization_id: 1, organization_name: 'Acme', contact_id: null, contact_name: null,
-    stage, value, probability, close_date, position, furthest_stage: 'new', created_at: '2026-11-01T09:00:00',
-    expected_revenue: (value * probability) / 100, late: false,
+    id,
+    name: `Deal ${id}`,
+    organization_id: 1,
+    organization_name: 'Acme',
+    contact_id: null,
+    contact_name: null,
+    stage,
+    value,
+    probability,
+    close_date,
+    position,
+    furthest_stage: 'new',
+    created_at: '2026-11-01T09:00:00',
+    expected_revenue: (value * probability) / 100,
+    late: false,
   }
 }
 
 const board = () =>
   buildBoard([
-    deal(3, 'new', 2), deal(1, 'new', 0), deal(2, 'new', 1), deal(4, 'new', 3),
-    deal(5, 'proposal', 0, 4000), deal(6, 'proposal', 1, 6000),
-    deal(7, 'won', 0, 9000, '2026-11-20'), deal(8, 'won', 1, 5000, '2025-11-30'),
+    deal(3, 'new', 2),
+    deal(1, 'new', 0),
+    deal(2, 'new', 1),
+    deal(4, 'new', 3),
+    deal(5, 'proposal', 0, 4000),
+    deal(6, 'proposal', 1, 6000),
+    deal(7, 'won', 0, 9000, '2026-11-20'),
+    deal(8, 'won', 1, 5000, '2025-11-30'),
   ])
 
 const ids = (deals: Deal[]) => deals.map((d) => d.id)
@@ -40,7 +63,12 @@ test('move across columns sets stage and probability and renumbers both', () => 
   expect(ids(next.new)).toEqual([1, 3, 4])
   expect(next.new.map((d) => d.position)).toEqual([0, 1, 2])
   expect(ids(next.proposal)).toEqual([5, 2, 6])
-  expect(next.proposal[1]).toMatchObject({ stage: 'proposal', probability: 50, expected_revenue: 500, position: 1 })
+  expect(next.proposal[1]).toMatchObject({
+    stage: 'proposal',
+    probability: 50,
+    expected_revenue: 500,
+    position: 1,
+  })
 })
 
 test('moving to Won sets today as the close date; an index past the end goes last', () => {
@@ -51,7 +79,11 @@ test('moving to Won sets today as the close date; an index past the end goes las
 
 test('moving back to an open stage keeps the date and can make the deal late', () => {
   const next = moveCard(board(), 8, 'negotiation', 0, TODAY)
-  expect(next.negotiation[0]).toMatchObject({ close_date: '2025-11-30', probability: 75, late: true })
+  expect(next.negotiation[0]).toMatchObject({
+    close_date: '2025-11-30',
+    probability: 75,
+    late: true,
+  })
 })
 
 test('column and board totals after a move', () => {
@@ -80,4 +112,10 @@ test('rollback: the previous board is left untouched by a move', () => {
   const snapshot = JSON.parse(JSON.stringify(before))
   moveCard(before, 2, 'won', 0, TODAY)
   expect(before).toEqual(snapshot)
+})
+
+test('a card dragged over a column goes to its end; over a card, to that card’s place', () => {
+  expect(dropTarget(board(), 'proposal')).toEqual({ stage: 'proposal', index: 2 })
+  expect(dropTarget(board(), 'qualified')).toEqual({ stage: 'qualified', index: 0 })
+  expect(dropTarget(board(), 6)).toEqual({ stage: 'proposal', index: 1 })
 })

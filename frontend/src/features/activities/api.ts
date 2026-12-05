@@ -32,13 +32,24 @@ export type ActivityInput = {
 export function useSaveActivity() {
   const refresh = useRefreshAll()
   return useMutation({
-    mutationFn: ({ id, body }: { id?: number; body: Partial<ActivityInput> & { done?: boolean } }) =>
-      id ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body }) : api<Activity>('/activities', { method: 'POST', body }),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id?: number
+      body: Partial<ActivityInput> & { done?: boolean }
+    }) =>
+      id
+        ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body })
+        : api<Activity>('/activities', { method: 'POST', body }),
     onSuccess: () => refresh(),
   })
 }
 
 export function useDeleteActivity() {
   const refresh = useRefreshAll()
-  return useMutation({ mutationFn: (id: number) => api<void>(`/activities/${id}`, { method: 'DELETE' }), onSuccess: () => refresh() })
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/activities/${id}`, { method: 'DELETE' }),
+    onSuccess: () => refresh(),
+  })
 }

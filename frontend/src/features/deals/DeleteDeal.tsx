@@ -33,7 +33,14 @@ export function DeleteDeal({ deal, onClose, onDeleted }: Props) {
       consequences={consequences}
       pending={remove.isPending}
       error={remove.error?.message}
-      onConfirm={() => remove.mutate(deal.id, { onSuccess: () => { onClose(); onDeleted?.() } })}
+      onConfirm={() =>
+        remove.mutate(deal.id, {
+          onSuccess: () => {
+            onClose()
+            onDeleted?.()
+          },
+        })
+      }
     />
   )
 }

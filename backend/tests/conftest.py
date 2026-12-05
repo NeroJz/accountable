@@ -32,7 +32,7 @@ def add(table, **values) -> int:
     from sqlalchemy import insert
 
     with db.engine.begin() as conn:
-        return conn.execute(insert(table).values(**values)).inserted_primary_key[0]
+        return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
 
 
 def add_org(name="Acme", **values) -> int:
@@ -45,7 +45,13 @@ def add_contact(name="Ann Lee", **values) -> int:
 
 
 def add_deal(name="Big deal", **values) -> int:
-    values = {"stage": "new", "value": 1000, "probability": 10, "position": 0, "furthest_stage": "new"} | values
+    values = {
+        "stage": "new",
+        "value": 1000,
+        "probability": 10,
+        "position": 0,
+        "furthest_stage": "new",
+    } | values
     return add(db.deals, name=name, created_at=NOW, **values)
 
 

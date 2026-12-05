@@ -37,5 +37,8 @@ def refuse_nulls(changes: dict, *required: str) -> None:
 
 def require_link(conn: Connection, table: Table, record_id: int | None, label: str) -> None:
     """Refuse a link to a record that does not exist, with a 422."""
-    if record_id is not None and conn.scalar(select(table.c.id).where(table.c.id == record_id)) is None:
+    if (
+        record_id is not None
+        and conn.scalar(select(table.c.id).where(table.c.id == record_id)) is None
+    ):
         raise HTTPException(422, f"{label} not found")

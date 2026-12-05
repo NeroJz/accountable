@@ -28,5 +28,9 @@ export type Dashboard = {
 
 /** Every dashboard figure, computed by the backend on each visit (D8). */
 export function useDashboard() {
-  return useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/dashboard'), refetchOnMount: 'always' })
+  return useQuery({
+    queryKey: ['dashboard'],
+    queryFn: () => api<Dashboard>('/dashboard'),
+    refetchOnMount: 'always',
+  })
 }

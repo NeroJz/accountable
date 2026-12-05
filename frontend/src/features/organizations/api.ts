@@ -13,7 +13,13 @@ export type Organization = {
 
 export type OrganizationRow = Organization & { contact_count: number; deal_count: number }
 
-export type OrganizationContact = { id: number; name: string; job_title: string | null; email: string | null; status: string }
+export type OrganizationContact = {
+  id: number
+  name: string
+  job_title: string | null
+  email: string | null
+  status: string
+}
 
 export type OrganizationDetail = Organization & { contacts: OrganizationContact[]; deals: Deal[] }
 
@@ -22,11 +28,17 @@ export type OrganizationInput = { name: string; website: string; industry: strin
 export type OrganizationImpact = { contacts: number; deals: number; activities: number }
 
 export function useOrganizations() {
-  return useQuery({ queryKey: ['organizations'], queryFn: () => api<OrganizationRow[]>('/organizations') })
+  return useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => api<OrganizationRow[]>('/organizations'),
+  })
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: ['organizations', id], queryFn: () => api<OrganizationDetail>(`/organizations/${id}`) })
+  return useQuery({
+    queryKey: ['organizations', id],
+    queryFn: () => api<OrganizationDetail>(`/organizations/${id}`),
+  })
 }
 
 export function useOrganizationImpact(id: number | null) {
@@ -51,5 +63,8 @@ export function useSaveOrganization() {
 
 export function useDeleteOrganization() {
   const refresh = useRefreshAll()
-  return useMutation({ mutationFn: (id: number) => api<void>(`/organizations/${id}`, { method: 'DELETE' }), onSuccess: (_, id) => refresh(['organizations', id]) })
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/organizations/${id}`, { method: 'DELETE' }),
+    onSuccess: (_, id) => refresh(['organizations', id]),
+  })
 }

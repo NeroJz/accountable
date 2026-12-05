@@ -24,12 +24,26 @@ export function findCard(board: Board, id: number): { stage: Stage; index: numbe
   return null
 }
 
+export const isStage = (id: unknown): id is Stage => STAGES.includes(id as Stage)
+
+/** Where a card dragged over a column or a card goes: the column's end, or that card's place. */
+export function dropTarget(board: Board, overId: string | number) {
+  if (isStage(overId)) return { stage: overId, index: board[overId].length }
+  return findCard(board, Number(overId))
+}
+
 /**
  * A new board with the card moved to index in toStage, as the server will save it.
  * A stage change takes the stage's probability, and today's close date for Won and Lost.
  * The board passed in is left untouched, so it can be put back if saving fails.
  */
-export function moveCard(board: Board, id: number, toStage: Stage, toIndex: number, today: string): Board {
+export function moveCard(
+  board: Board,
+  id: number,
+  toStage: Stage,
+  toIndex: number,
+  today: string,
+): Board {
   const from = findCard(board, id)
   if (!from) return board
   let deal = board[from.stage][from.index]
@@ -49,7 +63,8 @@ export function moveCard(board: Board, id: number, toStage: Stage, toIndex: numb
   const target = [...next[toStage]]
   target.splice(Math.min(toIndex, target.length), 0, deal)
   next[toStage] = target.map((d, position) => ({ ...d, position }))
-  if (from.stage !== toStage) next[from.stage] = next[from.stage].map((d, position) => ({ ...d, position }))
+  if (from.stage !== toStage)
+    next[from.stage] = next[from.stage].map((d, position) => ({ ...d, position }))
   return next
 }
 

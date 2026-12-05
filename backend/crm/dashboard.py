@@ -3,14 +3,14 @@
 import calendar
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from pydantic import BaseModel
-from sqlalchemy import Connection, select
+from sqlalchemy import select
 
 from backend import clock
-from backend.db import activities, connection, deals
 from backend.crm import stages
 from backend.crm.activities import Activity, list_activities
+from backend.db import Conn, activities, deals
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -74,12 +74,14 @@ def same_day_last_month(day: date) -> date:
 
 
 @router.get("", response_model=Dashboard)
-def dashboard(conn: Connection = Depends(connection)):
+def dashboard(conn: Conn):
     today = clock.today()
     rows = [dict(r) for r in conn.execute(select(deals)).mappings()]
     open_deals = [d for d in rows if stages.is_open(d["stage"])]
     closed = lambda stage, start, end: [
-        d for d in rows if d["stage"] == stage and d["close_date"] and start <= d["close_date"] <= end
+        d
+        for d in rows
+        if d["stage"] == stage and d["close_date"] and start <= d["close_date"] <= end
     ]
     this_month, last_month = month_start(today), month_start(today, 1)
     won_this_month = closed("won", this_month, today)
@@ -94,7 +96,7 @@ def dashboard(conn: Connection = Depends(connection)):
         for stage in stages.OPEN_STAGES
     ]
 
-    months = []
+    months: list[dict] = []
     for back in range(11, -1, -1):
         start = month_start(today, back)
         end = month_start(today, back - 1) - timedelta(days=1)
@@ -124,7 +126,9 @@ def dashboard(conn: Connection = Depends(connection)):
             "open_value": sum(d["value"] for d in open_deals),
             "expected_revenue": sum(d["value"] * d["probability"] / 100 for d in open_deals),
             "revenue_this_month": sum(d["value"] for d in won_this_month),
-            "revenue_last_month_to_date": sum(d["value"] for d in closed("won", last_month, same_day_last_month(today))),
+            "revenue_last_month_to_date": sum(
+                d["value"] for d in closed("won", last_month, same_day_last_month(today))
+            ),
             "won_this_month": len(won_this_month),
             "lost_this_month": len(closed("lost", this_month, today)),
             "won_last_month": len(closed("won", last_month, this_month - timedelta(days=1))),

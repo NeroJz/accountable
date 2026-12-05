@@ -57,14 +57,19 @@ export function useSaveDeal() {
   const refresh = useRefreshAll()
   return useMutation({
     mutationFn: ({ id, body }: { id?: number; body: Partial<DealInput> }) =>
-      id ? api<Deal>(`/deals/${id}`, { method: 'PATCH', body }) : api<Deal>('/deals', { method: 'POST', body }),
+      id
+        ? api<Deal>(`/deals/${id}`, { method: 'PATCH', body })
+        : api<Deal>('/deals', { method: 'POST', body }),
     onSuccess: () => refresh(),
   })
 }
 
 export function useDeleteDeal() {
   const refresh = useRefreshAll()
-  return useMutation({ mutationFn: (id: number) => api<void>(`/deals/${id}`, { method: 'DELETE' }), onSuccess: (_, id) => refresh(['deals', id]) })
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/deals/${id}`, { method: 'DELETE' }),
+    onSuccess: (_, id) => refresh(['deals', id]),
+  })
 }
 
 export function moveDeal(id: number, stage: Stage, index: number) {

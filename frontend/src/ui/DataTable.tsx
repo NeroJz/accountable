@@ -51,7 +51,8 @@ type Props<T> = {
 
 /** A sortable, searchable table with Edit and Delete on each row (T1, T2, T4, T6). */
 export function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { rows, columns, search, onClearSearch, rowLabel, onOpen, onEdit, onDelete, emptyText } = props
+  const { rows, columns, search, onClearSearch, rowLabel, onOpen, onEdit, onDelete, emptyText } =
+    props
   const [sorting, setSorting] = useState<SortingState>(props.initialSort ?? [])
 
   const columnDefs = useMemo<ColumnDef<typeof features, T>[]>(
@@ -93,9 +94,15 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
                     key={header.id}
                     className={column.align === 'right' ? 'right' : ''}
                     style={{ width: column.width }}
-                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                    aria-sort={
+                      sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
+                    }
                   >
-                    <button type="button" className="sort" onClick={header.column.getToggleSortingHandler()}>
+                    <button
+                      type="button"
+                      className="sort"
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
                       <table.FlexRender header={header} />
                       {sorted === 'asc' && <ArrowUp size={13} aria-hidden />}
                       {sorted === 'desc' && <ArrowDown size={13} aria-hidden />}
@@ -118,7 +125,12 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
                 </td>
               ))}
               <td className="row-actions" onClick={(e) => e.stopPropagation()}>
-                <button type="button" className="icon-btn" aria-label={`Edit ${rowLabel(row.original)}`} onClick={() => onEdit(row.original)}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`Edit ${rowLabel(row.original)}`}
+                  onClick={() => onEdit(row.original)}
+                >
                   <Pencil size={15} />
                 </button>
                 <button

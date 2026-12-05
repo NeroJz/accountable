@@ -2,13 +2,16 @@
 
 import os
 from pathlib import Path
+from typing import Annotated
 
 from alembic import command
 from alembic.config import Config
 from alembic.migration import MigrationContext
+from fastapi import Depends
 from sqlalchemy import (
     Boolean,
     Column,
+    Connection,
     Date,
     DateTime,
     Engine,
@@ -87,7 +90,8 @@ def db_path() -> Path:
 
 
 def create_db_engine(path: Path) -> Engine:
-    """An engine for the SQLite file at path, with foreign keys on for each connection."""
+    """An engine for the SQLite file at path, with its folder created and foreign keys on for each connection."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     new_engine = create_engine(f"sqlite:///{path}")
 
     @event.listens_for(new_engine, "connect")
@@ -111,7 +115,6 @@ def use_database(path: Path) -> None:
 
 def migrate() -> bool:
     """Apply any pending Alembic migrations to the current database. Returns whether it was new."""
-    Path(engine.url.database).parent.mkdir(parents=True, exist_ok=True)
     config = Config(ROOT / "alembic.ini")
     with engine.begin() as connection:
         new = MigrationContext.configure(connection).get_current_revision() is None
@@ -124,3 +127,6 @@ def connection():
     """FastAPI dependency: a connection inside a transaction, committed at the end."""
     with engine.begin() as conn:
         yield conn
+
+
+Conn = Annotated[Connection, Depends(connection)]
