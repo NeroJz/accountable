@@ -10,9 +10,8 @@ from backend.crm import activities, contacts, dashboard, deals, organizations
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    db.migrate()
-    with db.engine.begin() as conn:
-        if seed.is_empty(conn):
+    if db.migrate():
+        with db.engine.begin() as conn:
             seed.seed(conn)
     yield
 

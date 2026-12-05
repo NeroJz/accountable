@@ -61,12 +61,12 @@ function sum(deals: Deal[]): Totals {
   }
 }
 
-/** A column's count, value and expected revenue. Won's value covers the last 12 months. */
+/** A column's count, value and expected revenue. Won's figures cover the last 12 months. */
 export function columnTotals(board: Board, stage: Stage, today: string): Totals {
   const deals = board[stage]
   if (stage !== 'won') return sum(deals)
   const since = format(startOfMonth(subMonths(parseISO(today), 11)), 'yyyy-MM-dd')
-  return { ...sum(deals.filter((d) => d.close_date !== null && d.close_date >= since)), count: deals.length }
+  return sum(deals.filter((d) => d.close_date !== null && d.close_date >= since))
 }
 
 /** Open deals, open value and expected revenue across the board (R7). */

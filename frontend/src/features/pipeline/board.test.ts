@@ -65,8 +65,8 @@ test('column and board totals after a move', () => {
   expect(boardTotals(won)).toEqual({ count: 5, value: 8000, expected: 400 + 2000 })
 })
 
-test('won column counts value from the last 12 months only', () => {
-  expect(columnTotals(board(), 'won', TODAY)).toEqual({ count: 2, value: 9000, expected: 9000 })
+test('won column counts deals and value from the last 12 months only', () => {
+  expect(columnTotals(board(), 'won', TODAY)).toEqual({ count: 1, value: 9000, expected: 9000 })
 })
 
 test('open shares', () => {

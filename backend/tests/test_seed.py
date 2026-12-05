@@ -20,10 +20,17 @@ def run_seed():
         seed.seed(conn)
 
 
-def test_startup_fills_an_empty_database():
+def test_startup_fills_a_new_database(tmp_path):
+    db.use_database(tmp_path / "new.db")
     with TestClient(app):
         pass
     assert counts()[0] == 12
+
+
+def test_startup_leaves_an_emptied_database_empty():
+    with TestClient(app):
+        pass
+    assert counts() == [0, 0, 0, 0]
 
 
 def test_startup_leaves_existing_data_alone():

@@ -27,7 +27,7 @@ Your data lives in `data/accountable.db`.
 Following `docs/plan.md`.
 
 - Phase 1, skeleton: done. `npm run dev` serves the app with `/api/health`; `npm test` runs pytest, Vitest and Playwright (installed Chrome).
-- Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 72 pytest tests.
+- Phases 2 to 6, backend: done. Tables and Alembic migrations, organizations, contacts, deals (stage rules R4 to R7, moves, stage-change entries), activities and timelines, the dashboard endpoint and the sample data. 73 pytest tests.
 - Phases 7 to 11, frontend: done. Icon rail and routes, the three tables (search, sort, add, edit, delete with linked-record counts), record pages with timelines and Log activity, the drag-and-drop pipeline (mouse and keyboard, instant totals, rollback on a failed save) and the dashboard with its Today column. 36 Vitest tests.
 - Phase 12, end to end: done. 23 Playwright tests covering every section, the console guard (G5) and persistence. `npm test` is green and was stable over repeated runs.
 
@@ -48,6 +48,13 @@ Found reviewing the `mvp` branch against main:
 3. **Minor: `null` for a required field gave a 500 instead of a 422.** PATCH with `null` for a contact's name or status, an organization's name, or a deal's probability failed in the database. Fixed: refused with a 422, using one helper shared by every resource.
 
 New tests cover each fix (4 pytest, 4 Vitest). `npm test` is green: 72 pytest, 36 Vitest, 23 Playwright.
+
+Found on a second review:
+
+4. **Minor: the Won column's count and value covered different periods (P4).** The count included every Won deal, but the value only the last 12 months, under a "Last 12 months" label. Fixed: the count covers the last 12 months too, like the value. Older Won deals still show as cards.
+5. **Minor: sample data came back after the user deleted every record (G2).** The backend seeded at startup whenever all four tables were empty, so a user who cleared the sample data got it back on restart. Fixed: it seeds only when the migrations have just created the database.
+
+Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm test` is green: 73 pytest, 36 Vitest, 23 Playwright.
 
 ## Notes and deviations
 

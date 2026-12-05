@@ -5,6 +5,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from alembic.migration import MigrationContext
 from sqlalchemy import (
     Boolean,
     Column,
@@ -108,13 +109,15 @@ def use_database(path: Path) -> None:
     engine = create_db_engine(path)
 
 
-def migrate() -> None:
-    """Apply any pending Alembic migrations to the current database."""
+def migrate() -> bool:
+    """Apply any pending Alembic migrations to the current database. Returns whether it was new."""
     Path(engine.url.database).parent.mkdir(parents=True, exist_ok=True)
     config = Config(ROOT / "alembic.ini")
     with engine.begin() as connection:
+        new = MigrationContext.configure(connection).get_current_revision() is None
         config.attributes["connection"] = connection
         command.upgrade(config, "head")
+    return new
 
 
 def connection():

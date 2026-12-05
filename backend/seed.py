@@ -3,7 +3,7 @@
 import random
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, delete, func, insert, select
+from sqlalchemy import Connection, delete, insert, select
 
 from backend import clock, db
 from backend.crm import stages
@@ -248,12 +248,6 @@ def close_day(today: date, months_back: int, rng: random.Random) -> date:
     next_start = date((index + 1) // 12, (index + 1) % 12 + 1, 1)
     last = min(next_start - timedelta(days=1), today)
     return start + timedelta(days=rng.randint(0, (last - start).days))
-
-
-def is_empty(conn: Connection) -> bool:
-    """Whether the database holds no records at all."""
-    tables = (db.organizations, db.contacts, db.deals, db.activities)
-    return all(conn.scalar(select(func.count()).select_from(t)) == 0 for t in tables)
 
 
 def main() -> None:
