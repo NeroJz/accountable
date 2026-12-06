@@ -22,10 +22,12 @@
     "secrets": "gitleaks git --no-banner --redact . && gitleaks dir --no-banner --redact .",
     "format": "npm run format --workspace frontend && uv run ruff format backend",
     "check:quick": "npm run lint && npm run typecheck && npm run secrets && npm run test:unit",
-    "check": "npm run check:quick && npm run test:e2e"
+    "check": "npm run check:quick && npm run test:e2e",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "lefthook": "^2.3.1"
   }
 }

@@ -305,6 +305,9 @@ Root `package.json`, with `frontend/` as a workspace:
   - Backend: `ruff format --check`, `ruff check` (defaults plus C901, complexity at most 15), `ty check`.
   - gitleaks over the git history and the working folder; the git-ignored `.env` is allowed.
 - `npm run format`: Prettier and ruff format rewrite the code.
+- Hooks:
+  - lefthook pre-commit (`lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs `npm run lint`, `npm run typecheck` and gitleaks over the staged changes. No tests.
+  - Claude Code (`.claude/settings.json`, scripts in `.claude/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and a failure is sent back to it, at most once per stop; any edit to a `.env` file, by a file tool or a shell command naming it, is blocked.
 
 `docs/STATUS.md` lists the prerequisites (Node.js, uv, and Google Chrome for the end-to-end tests) and the one-time `npm install`. After that, everything works offline.
 

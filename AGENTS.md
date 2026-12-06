@@ -20,5 +20,6 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `npm test` runs all the tests: backend unit (pytest), frontend unit (Vitest), then end-to-end (Playwright). It stops and exits non-zero at the first failing suite. The e2e tests start the app themselves on their own database, so nothing else needs to be running.
 - `npm run check` runs every check: formatting, linting (complexity at most 15), type checks (tsc and ty), gitleaks, then `npm test` with at least 80% unit test coverage. `npm run check:quick` does the same without the end-to-end tests; `npm run format` fixes formatting.
 - Run `npm run check` after every change and make sure it passes before calling the work done. Never weaken a rule to make it pass; ask first if a rule doesn't suit.
+- Hooks back this up: a lefthook pre-commit hook formats staged files and runs lint, types and gitleaks; a Claude Code Stop hook runs `npm run check:quick` and sends failures back once; a PreToolUse hook blocks edits to `.env`.
 
 Update `docs/STATUS.md` when you finish a piece of work
