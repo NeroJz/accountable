@@ -14,6 +14,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - Read only the current change's folder: `docs/changes/<branch_name>/` for the branch you are on (`git branch --show-current`). Don't read the folders of other changes; they are history, and `docs/spec.md` already reflects what they built.
 - When a change alters what the product does or how it's built, update `docs/spec.md` in the same change, so it keeps describing the product as it stands.
+- At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Testing
 
