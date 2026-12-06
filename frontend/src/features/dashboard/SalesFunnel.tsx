@@ -36,7 +36,7 @@ export function SalesFunnel({ data }: { data: Dashboard }) {
             dataKey="value"
             nameKey="name"
             lastShapeType="rectangle"
-            stroke="#fff"
+            stroke="var(--panel)"
             strokeWidth={2}
             isAnimationActive={false}
           >

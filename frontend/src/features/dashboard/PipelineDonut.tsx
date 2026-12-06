@@ -30,7 +30,7 @@ export function PipelineDonut({ data }: { data: Dashboard }) {
               innerRadius={58}
               outerRadius={82}
               paddingAngle={2}
-              stroke="#fff"
+              stroke="var(--panel)"
               strokeWidth={2}
               startAngle={90}
               endAngle={-270}

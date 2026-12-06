@@ -6,7 +6,7 @@ import type { Dashboard } from './api'
 import { AXIS_TICK } from './axis'
 import { ChartTooltip } from './ChartTooltip'
 
-const GREEN = '#06D6A0'
+const GREEN = 'var(--primary)'
 
 /** Revenue won per month over the last 12 months, by close date (D2). */
 export function RevenueChart({ data }: { data: Dashboard }) {
@@ -34,7 +34,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
             <stop offset="100%" stopColor={GREEN} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="rgba(7,59,76,.08)" />
+        <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis
           dataKey="label"
           tick={AXIS_TICK}
@@ -51,7 +51,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
           width={48}
         />
         <Tooltip
-          cursor={{ stroke: 'rgba(7,59,76,.25)' }}
+          cursor={{ stroke: 'var(--chart-cursor)' }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip
@@ -67,8 +67,8 @@ export function RevenueChart({ data }: { data: Dashboard }) {
           stroke={GREEN}
           strokeWidth={2}
           fill="url(#revenue-fill)"
-          dot={{ r: 3, fill: '#fff', stroke: GREEN, strokeWidth: 2 }}
-          activeDot={{ r: 5, fill: GREEN, stroke: '#fff', strokeWidth: 2 }}
+          dot={{ r: 3, fill: 'var(--panel)', stroke: GREEN, strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: GREEN, stroke: 'var(--panel)', strokeWidth: 2 }}
           isAnimationActive={false}
         />
         {best && best.revenue > 0 && (
@@ -77,7 +77,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
             y={best.revenue}
             r={5}
             fill={GREEN}
-            stroke="#fff"
+            stroke="var(--panel)"
             strokeWidth={2}
             label={({ viewBox: { x, y } }: { viewBox: { x: number; y: number } }) => {
               const text = moneyShort(best.revenue)
@@ -90,7 +90,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
                     width={width}
                     height={22}
                     rx={6}
-                    fill="#073B4C"
+                    fill="var(--tooltip-bg)"
                   />
                   <text x={x} y={y - 17} textAnchor="middle" className="peak-label">
                     {text}

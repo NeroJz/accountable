@@ -64,6 +64,15 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 - The stage colours are kept as the brand sets them. A colour-blindness check shows Marigold and Coral are close to each other and three colours are light on white, so every stage segment has a white gap and a visible name label or legend entry.
 - The e2e Vite server runs in its own `e2e` mode with its own cache, so `npm test` works while `npm run dev` is running.
 
+## Dark mode (`dark-mode` branch)
+
+- Requirements M1 to M6 in `docs/spec.md`. A moon or sun toggle at the bottom of the icon rail switches the whole app between light and dark. The choice is kept in localStorage (`accountable-theme`), and an inline script in `index.html` applies it before the first paint.
+- Every colour is a token in `styles/tokens.css`: light under `:root`, dark under `[data-theme="dark"]`. No colour value is left in components, CSS or chart props (`stages.ts` and the chart props now hold `var(--token)` strings).
+- Light mode changed only for contrast: `--ink-muted` 70%, `--primary-text` `#037A5A`, and the new `--alert-text` `#C41F4A` for Raspberry text.
+- Added tokens beyond the plan's list, to keep components free of colour values: `--midnight`, `--on-ink`, `--on-alert`, `--tag-lead-ink`, the activity icon colours, `--card-lift-edge` and a set of small tints (see the spec).
+- Tests: `lib/theme.test.ts` (including the inline script), `ThemeToggle.test.tsx`, a rail test, and `e2e/theme.spec.ts` (8 tests). `e2e/screenshots.spec.ts` saves the four screenshots in `docs/changes/dark-mode/` and only runs with `SCREENSHOTS=1`.
+- Open point: in dark, New (`#118AB2`) and Negotiation (`#2E9FC6`) are 1.3:1 apart, the same hue at two lightnesses. They stay distinguishable on the board and funnel, but it is the pair the intent said to check.
+
 ## Docs
 
 - `docs/spec.md`: the whole product as it stands today: problem, requirements and design.

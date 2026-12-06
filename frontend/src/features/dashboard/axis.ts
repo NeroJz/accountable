@@ -2,5 +2,5 @@
 export const AXIS_TICK = {
   fontSize: 11,
   fontFamily: "'JetBrains Mono Variable', monospace",
-  fill: 'rgba(7, 59, 76, 0.6)',
+  fill: 'var(--ink-muted)',
 }

@@ -4,8 +4,8 @@ import type { Dashboard } from './api'
 import { AXIS_TICK } from './axis'
 import { ChartTooltip } from './ChartTooltip'
 
-const WON = '#06D6A0'
-const LOST = '#9CB1B7'
+const WON = 'var(--primary)'
+const LOST = 'var(--lost)'
 
 /** Deals won and lost per month over the last 12 months (D3). */
 export function WonLostChart({ data }: { data: Dashboard }) {
@@ -35,7 +35,7 @@ export function WonLostChart({ data }: { data: Dashboard }) {
         barGap={2}
         margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
       >
-        <CartesianGrid vertical={false} stroke="rgba(7,59,76,.08)" />
+        <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis
           dataKey="label"
           tick={AXIS_TICK}
@@ -52,7 +52,7 @@ export function WonLostChart({ data }: { data: Dashboard }) {
           width={28}
         />
         <Tooltip
-          cursor={{ fill: 'rgba(7,59,76,.05)', stroke: 'none' }}
+          cursor={{ fill: 'var(--chart-cursor-fill)', stroke: 'none' }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <ChartTooltip

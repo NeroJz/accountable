@@ -24,12 +24,12 @@ export const STAGE_LABEL: Record<Stage, string> = {
 
 /** Each stage's fill and ink (Concern 3). Raspberry is kept for alerts. */
 export const STAGE_COLOR: Record<Stage, { fill: string; ink: string }> = {
-  new: { fill: '#118AB2', ink: '#FFFFFF' },
-  qualified: { fill: '#FFC145', ink: '#073B4C' },
-  proposal: { fill: '#F78C6B', ink: '#073B4C' },
-  negotiation: { fill: '#0B6E8F', ink: '#FFFFFF' },
-  won: { fill: '#06D6A0', ink: '#073B4C' },
-  lost: { fill: '#9CB1B7', ink: '#073B4C' },
+  new: { fill: 'var(--stage-new-fill)', ink: 'var(--stage-new-ink)' },
+  qualified: { fill: 'var(--stage-qualified-fill)', ink: 'var(--stage-qualified-ink)' },
+  proposal: { fill: 'var(--stage-proposal-fill)', ink: 'var(--stage-proposal-ink)' },
+  negotiation: { fill: 'var(--stage-negotiation-fill)', ink: 'var(--stage-negotiation-ink)' },
+  won: { fill: 'var(--stage-won-fill)', ink: 'var(--stage-won-ink)' },
+  lost: { fill: 'var(--stage-lost-fill)', ink: 'var(--stage-lost-ink)' },
 }
 
 export function isOpen(stage: Stage): boolean {

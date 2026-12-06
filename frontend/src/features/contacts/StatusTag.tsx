@@ -7,9 +7,9 @@ export const STATUS_LABEL: Record<Status, string> = {
 }
 
 const STYLE: Record<Status, { background: string; color: string }> = {
-  lead: { background: 'rgba(17, 138, 178, .14)', color: '#0B6E8F' },
-  qualified: { background: '#FFC145', color: '#073B4C' },
-  customer: { background: '#06D6A0', color: '#073B4C' },
+  lead: { background: 'var(--tag-lead-bg)', color: 'var(--tag-lead-ink)' },
+  qualified: { background: 'var(--secondary)', color: 'var(--midnight)' },
+  customer: { background: 'var(--primary)', color: 'var(--midnight)' },
 }
 
 /** A contact's status as a pill tag. */

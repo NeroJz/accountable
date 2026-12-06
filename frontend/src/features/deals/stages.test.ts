@@ -22,8 +22,8 @@ test('default probabilities match the backend', () => {
 
 test('labels and colours, with Raspberry kept for alerts', () => {
   expect(STAGE_LABEL.negotiation).toBe('Negotiation')
-  expect(STAGE_COLOR.new.fill).toBe('#118AB2')
-  expect(STAGE_COLOR.negotiation.fill).toBe('#0B6E8F')
-  expect(STAGE_COLOR.won.fill).toBe('#06D6A0')
-  expect(Object.values(STAGE_COLOR).map((c) => c.fill)).not.toContain('#EF476F')
+  expect(STAGE_COLOR.new.fill).toBe('var(--stage-new-fill)')
+  expect(STAGE_COLOR.negotiation.fill).toBe('var(--stage-negotiation-fill)')
+  expect(STAGE_COLOR.won.fill).toBe('var(--stage-won-fill)')
+  expect(Object.values(STAGE_COLOR).map((c) => c.fill)).not.toContain('var(--alert)')
 })

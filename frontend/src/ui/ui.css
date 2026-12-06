@@ -2,7 +2,7 @@
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.4);
+  background: var(--overlay);
   z-index: 20;
 }
 .dialog {
@@ -64,16 +64,16 @@
   color: var(--ink-muted);
 }
 .field .required {
-  color: var(--alert);
+  color: var(--alert-text);
 }
 .field-error {
-  color: var(--alert);
+  color: var(--alert-text);
   font-size: 12px;
   font-weight: 500;
 }
 .input {
   width: 100%;
-  border: 1.5px solid rgba(7, 59, 76, 0.14);
+  border: 1.5px solid var(--field-border);
   background: var(--panel);
   border-radius: var(--radius-control);
   padding: 8px 11px;
@@ -84,7 +84,7 @@
 .input:focus-visible,
 .input[data-state='open'] {
   border-color: var(--info);
-  box-shadow: 0 0 0 3px rgba(17, 138, 178, 0.15);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .has-error .input {
   border-color: var(--alert);
@@ -196,7 +196,7 @@ textarea.input {
 }
 .segmented button.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 .segmented button:focus-visible {
   outline: 2px solid var(--info);
@@ -223,7 +223,7 @@ textarea.input {
   color: var(--ink);
 }
 .search:focus-within {
-  box-shadow: 0 0 0 2px rgba(17, 138, 178, 0.35);
+  box-shadow: 0 0 0 2px var(--focus-ring-strong);
 }
 
 /* Table */
@@ -278,7 +278,7 @@ textarea.input {
   cursor: pointer;
 }
 .data-table tbody tr:hover {
-  background: rgba(240, 244, 245, 0.6);
+  background: var(--hover-tint);
 }
 .data-table .actions-col {
   width: 84px;

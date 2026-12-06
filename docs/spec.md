@@ -264,6 +264,13 @@ Every colour is a token, defined once for each mode in `styles/tokens.css` (see 
 | `--lost` | `#9CB1B7` (Midnight at 35% on white) | same | Lost |
 | `--card-lift` | `#FFFFFF` | `#0A3343` | A card while it is dragged |
 | `--tooltip-bg`, `--tooltip-ink` | `#073B4C`, `#FFFFFF` | `#CDD8DB`, `#073B4C` | Chart tooltips |
+| `--midnight` | `#073B4C` | same | Text and fills that stay Midnight in both modes: the rail mark, the active rail icon, primary button text, Qualified and Customer tags |
+| `--on-ink`, `--on-alert` | `#FFFFFF`, `#FFFFFF` | `#073B4C`, `#FFFFFF` | Text on an `--ink` fill (the chosen filter) and on an `--alert` fill |
+| `--tag-lead-bg`, `--tag-lead-ink` | `#118AB2` at 14%, `#0B6E8F` | `#2E9FC6` at 22%, `#8FD4EE` | Lead tag (4.9:1 light, 5.4:1 dark) |
+| `--act-note`, `--act-call`, `--act-email`, `--act-stage` (and `-bg` tints) | `#B07A00`, `#0B6E8F`, `#C2552F`, `#04A57B` | `#FFC145`, `#7FCDEA`, `#FA9F85`, `#06D6A0` | Activity icons (4.6:1 or better in dark) |
+| `--card-lift-edge` | transparent | Sea Mist at 35% | A 1px edge on a dragged card, because `#0A3343` is only 1.1:1 from the Midnight column |
+| `--stage-*-fill`, `--stage-*-ink` | the stage colours above | same, except Negotiation | One pair per stage; `stages.ts` returns these as `var()` strings |
+| `--hover-tint`, `--field-border`, `--box-border`, `--dash-border`, `--focus-ring`, `--ring-track`, `--late-tint`, `--error-tint`, `--drop-gap`, `--count-pill`, `--chart-cursor` | Midnight or Cerulean tints | Sea Mist or Cerulean tints | Small tints for hover, borders, focus, rings, late cards, error banners and chart cursors |
 | `--overlay` | Midnight at 40% | Black at 60% | Behind dialogs |
 | `--shadow` | `0 1px 2px rgba(7,59,76,.05), 0 6px 18px rgba(7,59,76,.06)` | `0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.4)` | Panels, columns and the rail, instead of outlines |
 | `--radius` | 16px panels and columns, 10px cards, buttons and inputs, 12px icon-rail items, 999px tags | same | |

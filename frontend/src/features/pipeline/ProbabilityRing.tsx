@@ -11,7 +11,7 @@ export function ProbabilityRing({ probability, color }: { probability: number; c
       role="img"
       aria-label={`${probability}% probability`}
     >
-      <circle cx="17" cy="17" r={radius} fill="none" stroke="rgba(7,59,76,.1)" strokeWidth="3" />
+      <circle cx="17" cy="17" r={radius} fill="none" stroke="var(--ring-track)" strokeWidth="3" />
       <circle
         cx="17"
         cy="17"

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { ThemeToggle } from './ThemeToggle'
 
 export type RailItem = { to: string; label: string; icon: LucideIcon }
 
@@ -25,6 +26,7 @@ export function IconRail({ items }: { items: RailItem[] }) {
           </NavLink>
         ))}
       </nav>
+      <ThemeToggle />
     </aside>
   )
 }

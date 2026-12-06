@@ -51,7 +51,7 @@ h2 {
   text-decoration: underline;
 }
 .alert-text {
-  color: var(--alert);
+  color: var(--alert-text);
 }
 .visually-hidden {
   position: absolute;
@@ -117,7 +117,7 @@ h2 {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-rail);
-  background: var(--ink);
+  background: var(--midnight);
   color: var(--primary);
   display: grid;
   place-items: center;
@@ -157,9 +157,17 @@ h2 {
 .rail-item.active {
   color: var(--ink);
 }
+.rail-toggle {
+  margin-top: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
 .rail-item.active .icon {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--midnight);
 }
 
 /* Panels */
@@ -209,11 +217,11 @@ h2 {
 }
 .btn.primary {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--midnight);
 }
 .btn.danger {
   background: var(--alert);
-  color: #fff;
+  color: var(--on-alert);
 }
 .btn.ghost {
   background: transparent;
@@ -234,7 +242,7 @@ h2 {
   color: var(--ink);
 }
 .icon-btn.danger:hover {
-  color: var(--alert);
+  color: var(--alert-text);
 }
 .icon-btn:focus-visible {
   outline: 2px solid var(--ink);
@@ -252,7 +260,7 @@ h2 {
 }
 .tag.late {
   background: var(--alert);
-  color: #fff;
+  color: var(--on-alert);
 }
 
 .empty {
@@ -261,8 +269,8 @@ h2 {
   text-align: center;
 }
 .error-banner {
-  background: rgba(239, 71, 111, 0.1);
-  color: var(--alert);
+  background: var(--error-tint);
+  color: var(--alert-text);
   border-radius: var(--radius-control);
   padding: 10px 14px;
   font-weight: 500;
@@ -331,7 +339,7 @@ h2 {
   height: 15px;
 }
 .follow-up.overdue {
-  color: var(--alert);
+  color: var(--alert-text);
 }
 .follow-up.overdue input {
   accent-color: var(--alert);
