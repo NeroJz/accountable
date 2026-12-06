@@ -35,12 +35,12 @@ It keeps four kinds of record:
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use. Installing it needs the internet once.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - One documented command resets the data to the sample data.
-- Light mode only, designed for a laptop or desktop screen, 1280 px wide and up.
+- Light and dark modes, light by default, designed for a laptop or desktop screen, 1280 px wide and up.
 - The look follows Accountable's brand guidelines (the `brand` skill in `.claude/skills/brand/`), which take priority over any general design guidance.
 
 ### Not included
 
-Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
+Sign-in, user accounts or several users; a mode that follows the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
 
 ## Requirements
 
@@ -57,6 +57,15 @@ Each requirement has an ID that tests and `docs/STATUS.md` can refer to.
 - **G7** Dates are shown as `5 Dec 2026`. Activity times are shown as `5 Dec 2026, 14:30`.
 - **G8** "Today" is the computer's local date. The backend and the browser run on the same machine, so they agree.
 - **G9** The fonts are bundled with the app through Fontsource packages, so nothing loads from the internet at run time.
+
+### Dark mode
+
+- **M1** A toggle at the bottom of the icon rail, so on every page, switches between light and dark mode. It shows a moon in light mode and a sun in dark mode, and its label and tooltip say what a click does: "Dark mode" or "Light mode".
+- **M2** Light is the default. The choice is kept in the browser's localStorage, under `accountable-theme`, so it survives a refresh and a restart. It is not stored in the database. A missing or unknown value means light. The device's own setting is ignored.
+- **M3** The mode is applied before the first paint, so a user who chose dark never sees a flash of light.
+- **M4** Every screen follows the mode: pages, tables, forms, dialogs, dropdowns, error messages, charts and the board. The mode changes at once, without a reload, and without a request to the backend.
+- **M5** Light mode looks as it did before this feature, apart from the toggle and the contrast fixes in M6: `--ink-muted` (Midnight at 70%, was 60%), `--primary-text` (`#037A5A`, was `#04A57B`) and the new `--alert-text` (`#C41F4A`), which replaces `--alert` wherever Raspberry is used as text.
+- **M6** Both modes follow one contrast rule. Text on the page or a panel is at least 4.5:1. Chart segments, rings, bars and icons are at least 3:1 against the panel. Bold labels on stage and alert fills (tags, column headings, buttons) are at least 3:1, because the brand puts white text on Cerulean (3.96:1) and Raspberry (3.62:1). Stage and alert fills keep their hues; only text that would fall short uses a darker (light mode) or lighter (dark mode) shade (`--primary-text`, `--alert-text`), and in dark mode Negotiation uses a lighter blue.
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -138,6 +147,7 @@ browser  --(Vite dev server :5173, proxies /api)-->  FastAPI :8000  -->  SQLite 
   ```
   A later area (for example `backend/erp/`) adds its own folder and its own tables in `db.py`, and `main.py` mounts its routers.
 - **Frontend** (`frontend/`): React, TypeScript, Vite. Pages fetch through TanStack Query, so a change refreshes everything that shows it. Code is grouped by feature (see Frontend structure).
+- **Theme**: the mode is the `data-theme` attribute (`light` or `dark`) on `<html>`. `styles/tokens.css` defines every colour token for light under `:root` and overrides them for dark under `[data-theme="dark"]`. Components and Recharts props use the tokens (`var(--ink)`), never a colour value, so a mode needs no per-component code. A small inline script in `index.html` reads localStorage and sets the attribute before the first paint (M3). No new dependency.
 - **Data**: `data/accountable.db`, ignored by git. Tests use a temporary file set by the `ACCOUNTABLE_DB` environment variable.
 - **Migrations**: the database schema is created and changed only by Alembic migrations, never by `create_all`, so a later version can add or change columns without losing the user's data. The backend applies any pending migrations when it starts. Every schema change comes with a new migration. Batch mode is on in `env.py`, since SQLite can't alter some columns in place.
 
@@ -207,9 +217,10 @@ Grouped by feature. Each feature folder holds its own pages, query hooks and the
 ```
 frontend/src/
   main.tsx, App.tsx          fonts, query client, routes, layout
-  lib/                       api (fetch and errors), format (money, dates)
-  ui/                        IconRail, DataTable, Dialog, ConfirmDelete, EntityPicker,
-                             form fields, Money
+  lib/                       api (fetch and errors), format (money, dates),
+                             theme (read, set and remember the mode)
+  ui/                        IconRail, ThemeToggle, DataTable, Dialog, ConfirmDelete,
+                             EntityPicker, form fields, Money
   styles/                    tokens.css, global.css
   features/
     organizations/           OrganizationsPage, OrganizationPage, OrganizationForm, api
@@ -232,53 +243,62 @@ The brand guidelines come first. The reference is mockup C: `docs/mockups/c-dash
 
 **Tokens**
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Panels, cards, table, dialogs |
-| `--ink` | `#073B4C` Midnight | Text |
-| `--ink-muted` | Midnight at 60% | Secondary text, column headings |
-| `--line` | Midnight at 8% | Row dividers inside tables only |
-| `--primary` | `#06D6A0` Sea Green | Primary buttons (Midnight text), Won |
-| `--primary-text` | `#04A57B` | Sea Green darkened for small text and links |
-| `--secondary` | `#FFC145` Marigold | Qualified |
-| `--tertiary` | `#F78C6B` Coral | Proposal |
-| `--info` | `#118AB2` Cerulean | New, info notes (white text) |
-| `--info-deep` | `#0B6E8F` | Negotiation (white text) |
-| `--alert` | `#EF476F` Raspberry | Late, overdue, delete (white text) |
-| `--lost` | `#9CB1B7` (Midnight at 35% on white) | Lost |
-| `--radius` | 16px panels and columns, 10px cards, buttons and inputs, 12px icon-rail items, 999px tags | |
-| `--shadow` | `0 1px 2px rgba(7,59,76,.05), 0 6px 18px rgba(7,59,76,.06)` | Panels, columns and the rail, instead of outlines |
+Every colour is a token, defined once for each mode in `styles/tokens.css` (see Theme). Light is the default and keeps its brand colours; only three tokens changed for contrast (M5). Dark follows the brand skill: page `#04232E`, Midnight panels and cards, Sea Mist ink.
 
-**Stage colours.** The brand gives five colours for things side by side, and Raspberry is also the alert colour. So: New is Cerulean, Qualified is Marigold, Proposal is Coral, Negotiation is the deeper Cerulean (`--info-deep`), Won is Sea Green, Lost is the muted Midnight grey (`--lost`). Raspberry is kept for late deals and overdue follow-ups, so alerts can't be mistaken for a stage. Marigold and Coral are close for colour-blind eyes and three colours are light on white, so every stage segment has a white gap and a visible name label or legend entry.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F0F4F5` | `#04232E` | Page background |
+| `--panel` | `#FFFFFF` | `#073B4C` Midnight | Panels, table, dialogs, the rail |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text |
+| `--ink-muted` | Midnight at 70% | Sea Mist at 70% | Secondary text, column headings |
+| `--line` | Midnight at 8% | Sea Mist at 10% | Row dividers inside tables only |
+| `--primary` | `#06D6A0` Sea Green | same | Primary buttons (Midnight text), Won |
+| `--primary-text` | `#037A5A` | `#06D6A0` | Sea Green for small text and links: darkened on light, the full colour on dark |
+| `--secondary` | `#FFC145` Marigold | same | Qualified |
+| `--tertiary` | `#F78C6B` Coral | same | Proposal |
+| `--info` | `#118AB2` Cerulean | same | New, info notes (white text) |
+| `--info-deep` | `#0B6E8F` | `#2E9FC6` | Negotiation. Text on it: `--info-deep-ink` |
+| `--info-deep-ink` | `#FFFFFF` | `#073B4C` | Text on Negotiation (tags, column heading) |
+| `--alert` | `#EF476F` Raspberry | same | Late tag, delete button, overdue checkbox (white text), alert fills |
+| `--alert-text` | `#C41F4A` | `#F77C95` | Raspberry as text: late dates, overdue follow-ups, a fall on last month, errors |
+| `--lost` | `#9CB1B7` (Midnight at 35% on white) | same | Lost |
+| `--card-lift` | `#FFFFFF` | `#0A3343` | A card while it is dragged |
+| `--tooltip-bg`, `--tooltip-ink` | `#073B4C`, `#FFFFFF` | `#CDD8DB`, `#073B4C` | Chart tooltips |
+| `--overlay` | Midnight at 40% | Black at 60% | Behind dialogs |
+| `--shadow` | `0 1px 2px rgba(7,59,76,.05), 0 6px 18px rgba(7,59,76,.06)` | `0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.4)` | Panels, columns and the rail, instead of outlines |
+| `--radius` | 16px panels and columns, 10px cards, buttons and inputs, 12px icon-rail items, 999px tags | same | |
+
+In dark mode a panel is separated from the page by its colour (Midnight on `#04232E`, 1.35:1), not by its shadow or an outline. Cards on the board sit on `--bg`, so they are darker than their Midnight column. Contrast, measured: on `--panel` (and on `--bg`), `--ink` is 8.3:1 (11.2:1); `--ink-muted` 4.9:1 (6.6:1); `--primary-text` 6.4:1 (8.7:1); `--alert-text` 4.8:1 (6.4:1), and 6.1:1 on a late card. In light mode on white (and on `--bg`), `--ink-muted` is 4.9:1 (4.7:1), `--primary-text` 5.3:1 (4.8:1) and `--alert-text` 5.8:1 (4.7:1 on a late card). Chart colours on the dark panel: Cerulean 3.1:1, Negotiation 4.0:1, Coral 5.1:1, Sea Green 6.4:1, Lost 5.4:1, Marigold 7.5:1.
+
+**Stage colours.** The brand gives five colours for things side by side, and Raspberry is also the alert colour. So: New is Cerulean, Qualified is Marigold, Proposal is Coral, Negotiation is the deeper Cerulean (`--info-deep`; a lighter blue in dark mode, where the deep one would vanish on Midnight), Won is Sea Green, Lost is the muted Midnight grey (`--lost`). Raspberry is kept for late deals and overdue follow-ups, so alerts can't be mistaken for a stage. Marigold and Coral are close for colour-blind eyes and three colours are light on white, so every stage segment has a gap in the panel colour and a visible name label or legend entry.
 
 Panels have rounded corners, a soft shadow and no outline. No borders on one edge of a panel and no line across the top of the page. Gradients only as a faint fill under the line chart.
 
 **Type.** Instrument Sans for headings and body: page titles 26px semibold, panel titles 15px semibold, body 14px. Instrument Serif in one place: italic, beside the Dashboard title, "Your sales, at a glance." JetBrains Mono for money, percentages, counts and dates, and for chart axes.
 
-**Layout.** A fixed white icon rail 76px wide on the left, full height, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A". Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are muted Midnight. The main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
+**Layout.** A fixed icon rail 76px wide on the left, full height, in `--panel`, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A" (the same in both modes). Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are `--ink-muted`. At the bottom of the rail, apart from the section items, is the mode toggle (M1): a 48px item like the others, with a Lucide `Moon` or `Sun` icon and the label "Dark" or "Light" under it. It is never shown as the current item. The main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
 
-**Dashboard.** Three columns: the rail, the main area, and a white "Today" column 360px wide on the right, full height.
+**Dashboard.** Three columns: the rail, the main area, and a "Today" column in `--panel`, 360px wide on the right, full height.
 - Heading row: "Dashboard" with the serif line beside it; today's date ("Saturday 5 Dec 2026") and "+ Add deal" on the right.
-- Headline band: one white panel split into four by thin dividers. Each part has a muted label, a big Mono figure (30px), a thin meter bar and a one-line note. Expected revenue is in `--primary-text`; a fall on last month is in Raspberry.
-- Second row, about 8 to 7 (mockup C's proportions, so the donut legend fits its full dollar values): the revenue line chart (Sea Green line, faint fill, the highest month labelled in a Midnight tooltip, the 12-month total top right) beside the open pipeline donut and its legend. Below about 1400 px wide the legend moves under the donut.
+- Headline band: one panel split into four by thin dividers. Each part has a muted label, a big Mono figure (30px), a thin meter bar and a one-line note. Expected revenue is in `--primary-text`; a fall on last month is in `--alert-text`.
+- Second row, about 8 to 7 (mockup C's proportions, so the donut legend fits its full dollar values): the revenue line chart (Sea Green line, faint fill, the highest month labelled in a tooltip (`--tooltip-bg`), the 12-month total top right) beside the open pipeline donut and its legend. Below about 1400 px wide the legend moves under the donut.
 - Third row, 2 to 3: won and lost bars (Sea Green and Lost grey) beside the funnel, drawn as stacked trapezoids in stage colours with their value inside and the stage name and step share to the right.
-- Today column: "Today, 5 Dec" title, then three sections with small uppercase headings and counts: Overdue (Raspberry heading, Raspberry checkboxes and dates), Next 7 days, and Recent activity. A follow-up is a checkbox, its text, a link to its record and its due date. A recent entry has a tinted type icon, its text or deal name, stage tags for stage changes, a link and a time.
-- Charts use the stage colours, light gridlines and Mono axis labels.
+- Today column: "Today, 5 Dec" title, then three sections with small uppercase headings and counts: Overdue (`--alert-text` heading and dates, `--alert` checkboxes), Next 7 days, and Recent activity. A follow-up is a checkbox, its text, a link to its record and its due date. A recent entry has a tinted type icon, its text or deal name, stage tags for stage changes, a link and a time.
+- Charts use the stage colours, gridlines at `--line` and Mono axis labels in `--ink-muted`. Recharts gets its colours as `var(--token)` strings, so charts follow the mode with no extra code.
 
-**Tables.** White panel, 48px rows, row dividers at `--line`, headings in small muted uppercase. Money right-aligned in Mono. Stage and status shown as pill tags in their colours. Row actions (Edit, Delete) as icon buttons that show on row hover and on focus. The contacts status filter is a segmented control.
+**Tables.** A `--panel` panel, 48px rows, row dividers at `--line`, headings in small muted uppercase. Money right-aligned in Mono. Stage and status shown as pill tags in their colours. Row actions (Edit, Delete) as icon buttons that show on row hover and on focus. The contacts status filter is a segmented control.
 
 **Record pages.** A heading panel with the name, key facts and Edit and Delete buttons. Then two columns: linked records on the left (organization, contacts, deals as compact lists) and the timeline on the right with a "Log activity" button. Timeline entries have a coloured type icon on a vertical line; stage changes show both stage tags; follow-ups show their due date, in Raspberry when overdue, with a Done checkbox.
 
-**Pipeline.** A heading row: "Pipeline" on the left; open deals, open value, expected revenue (in `--primary-text`) and "+ Add deal" on the right. Below it, a slim panel with a rounded bar split by each open stage's share of open value, and the hint "Drag a card to change its stage or its place". Then six equal columns, each a white panel:
+**Pipeline.** A heading row: "Pipeline" on the left; open deals, open value, expected revenue (in `--primary-text`) and "+ Add deal" on the right. Below it, a slim panel with a rounded bar split by each open stage's share of open value, and the hint "Drag a card to change its stage or its place". Then six equal columns, each a `--panel` panel:
 - The column heading is filled with the stage colour and its ink: the stage name in bold, the count in a small pill, the total value in Mono 18px, and the expected revenue (or "Last 12 months" / "Not counted") under it.
-- Cards sit inside the column on the page-background colour, 10px radius, no shadow: the deal name in semibold 13px, the organization muted, the probability ring top right, and the value and close date ("8 Apr '27") on the bottom line.
-- A late card is tinted Raspberry at 8% and shows "Late · 28 Nov" in Raspberry.
+- Cards sit inside the column on `--bg`, 10px radius, no shadow: the deal name in semibold 13px, the organization muted, the probability ring top right, and the value and close date ("8 Apr '27") on the bottom line.
+- A late card is tinted Raspberry at 8% and shows "Late · 28 Nov" in `--alert-text`.
 - Won and Lost show "N more below" when the column scrolls.
 - Each column ends with a dashed "+ Add deal" button.
-- While dragging, the card turns white, lifts with a larger shadow and tilts slightly, and the drop spot shows as a Sea Green tinted gap.
+- While dragging, the card takes the `--card-lift` colour, lifts with a larger shadow and tilts slightly, and the drop spot shows as a Sea Green tinted gap.
 
-**Forms and dialogs.** Radix dialogs on a Midnight 40% overlay, 520px wide. Labels above fields; required fields marked. Primary action in Sea Green, delete in Raspberry. Errors in plain words under the field, such as "Enter a name".
+**Forms and dialogs.** Radix dialogs on the `--overlay` colour, 520px wide, in `--panel`. Labels above fields; required fields marked. Primary action in Sea Green, delete in Raspberry. Errors in plain words under the field in `--alert-text`, such as "Enter a name".
 
 **Copy.** Plain business English, short labels, no exclamation marks. Empty states say what to do next, such as "No follow-ups due. Log one from a contact or deal."
 
@@ -315,5 +335,5 @@ Root `package.json`, with `frontend/` as a workspace:
 ### Testing
 
 - **Backend (pytest)**: migrations build an empty database that matches the table definitions; CRUD for each resource; delete unlinking (R8); stage defaults and hand-set values (R4, R5, R10); stage-change entries (A4); move and positions (P3); late flag (R6); `furthest_stage` (R13); every dashboard figure against a small known dataset with today fixed; the seed's coverage.
-- **Frontend (Vitest)**: money and date formatting, stage helpers, moving a card and column totals, tables (search, sort, no matches), the delete dialog, cards and the activity form.
-- **End to end (Playwright Test, installed Chrome)**: each spec resets to the sample data and fails on any console error or warning. They cover landing on the Dashboard with sample data; add, search, sort, edit and delete on each table; the contact status filter; dragging a card to another column and within a column, then refreshing; adding a deal in a column; logging a follow-up and seeing it on the Dashboard; marking a deal Won and seeing the Dashboard change; persistence across a restart and the seed command. The e2e servers use their own ports, database and Vite cache, so `npm test` works while `npm run dev` is running.
+- **Frontend (Vitest)**: money and date formatting, the theme helper (default light, saving and reading the choice, ignoring an unknown value) and the toggle, stage helpers, moving a card and column totals, tables (search, sort, no matches), the delete dialog, cards and the activity form.
+- **End to end (Playwright Test, installed Chrome)**: each spec resets to the sample data and fails on any console error or warning. They cover landing on the Dashboard with sample data; add, search, sort, edit and delete on each table; the contact status filter; dragging a card to another column and within a column, then refreshing; adding a deal in a column; logging a follow-up and seeing it on the Dashboard; marking a deal Won and seeing the Dashboard change; persistence across a restart and the seed command; the dark mode toggle switching the whole app and the choice surviving a reload. The e2e servers use their own ports, database and Vite cache, so `npm test` works while `npm run dev` is running.
