@@ -14,14 +14,14 @@
 
 ## Data model
 
-**deals**: `id`, `name`, `organization_id` (nullable, set null on delete), `contact_id` (nullable, set null on delete), `stage` (`new` | `qualified` | `proposal` | `negotiation` | `won` | `lost`), `value` (whole dollars), `probability` (0 to 100), `close_date` (nullable), `position` (order within its column), `furthest_stage` (an open stage), `created_at`
+**deals**: `id`, `name`, `organization_id` (nullable, set null on delete), `contact_id` (nullable, set null on delete), `stage` (`new` | `qualified` | `proposal` | `negotiation` | `won` | `lost`), `value` (whole dollars), `probability` (0 to 100), `close_date` (nullable), `position` (order within its column), `furthest_stage` (an open stage), `created_at`, `created_by`, `updated_by` (U10)
 
 ## API
 
 | Method and path | Purpose |
 |---|---|
 | `GET /deals` | List, with organization and contact names, expected revenue and `late` |
-| `POST`, `PATCH`, `DELETE /deals/{id}`, `GET /deals/{id}` | As above; one includes timeline. `PATCH` applies R4, R5, R10, A4 |
+| `POST`, `PATCH`, `DELETE /deals/{id}`, `GET /deals/{id}` | As above; one includes timeline and `created_by`. `PATCH` applies R4, R5, R10, A4 |
 | `GET /deals/{id}/delete-impact` | Counts for the confirm dialog |
 
 ## Visual design

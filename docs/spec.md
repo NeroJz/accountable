@@ -8,7 +8,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## Product
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It is sharp, modern and professional, and a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials really well. It is sharp, modern and professional, and a pleasure to use.
+
+Everyone signs in and works on the same records, and each record shows who added it. A search box in the top bar finds any organization, contact or deal, and a menu under the user's initials holds the theme and signing out.
 
 It has five sections:
 
@@ -27,20 +29,20 @@ It keeps four kinds of record:
 
 ### Users and systems
 
-- One salesperson, using Accountable on their own computer every day.
-- No other systems are involved.
+- A small team, using one shared Accountable in their browsers every day. Everyone can do everything.
+- Supabase provides sign-in and the Postgres database, with a separate project for development. Render hosts the app.
 
 ### Constraints
 
-- It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use. Installing it needs the internet once.
-- Every change is kept: it's still there after a browser refresh and after a restart.
-- One documented command resets the data to the sample data.
-- Light and dark modes, light by default, designed for a laptop or desktop screen, 1280 px wide and up.
+- It runs on Render's free plan, and on a developer's computer with one documented command that works on Mac, Linux and Windows. Using it needs an internet connection, for Supabase. The tests need none.
+- Every change is kept: it's still there after a browser refresh and after a restart, and the rest of the team sees it.
+- One documented command resets a local SQLite database to the sample data. It never resets Postgres.
+- Light and dark themes, or the device's own setting, light by default, designed for a laptop or desktop screen, 1280 px wide and up.
 - The look follows Accountable's brand guidelines (the `brand` skill in `.claude/skills/brand/`), which take priority over any general design guidance.
 
 ### Not included
 
-Sign-in, user accounts or several users; a mode that follows the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
+A sign-up page; roles and permissions; signing in with Google or magic links; password reset; live updates while someone else is editing; moving data from a local SQLite file to Supabase; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Index
 
@@ -49,14 +51,17 @@ Each requirement has an ID that tests and `docs/STATUS.md` can refer to.
 | File | Covers | Requirements |
 |---|---|---|
 | `docs/specs/general.md` | General behaviour and sample data | G1-G9 |
-| `docs/specs/design.md` | Dark mode, colour tokens, type, layout, forms, copy | M1-M6 |
+| `docs/specs/accounts.md` | Sign-in, who added what, the user menu | U1-U12 |
+| `docs/specs/search.md` | The search box in the top bar | S1-S6 |
+| `docs/specs/design.md` | Theme, colour tokens, type, layout, forms, copy | M1-M6 |
 | `docs/specs/records.md` | Deleting, linked-record dropdowns, record pages | R8, R9 |
 | `docs/specs/tables.md` | The Organizations, Contacts and Deals tables | T1-T7 |
 | `docs/specs/organizations.md` | Organizations: rules, data, API | R1 |
 | `docs/specs/contacts.md` | Contacts: rules, data, API | R2 |
 | `docs/specs/deals.md` | Deals and stages: rules, data, API, stage colours | R3-R7, R10-R13 |
-| `docs/specs/pipeline.md` | The board: rules, API, look | P1-P8 |
+| `docs/specs/pipeline.md` | The board: rules, API, look | P1-P9 |
 | `docs/specs/activities.md` | Activities and timelines: rules, data, API | A1-A5 |
 | `docs/specs/dashboard.md` | Dashboard: figures, charts, Today column | D1-D8 |
 | `docs/specs/architecture.md` | Architecture, libraries, data and API conventions, frontend structure |  |
 | `docs/specs/tooling.md` | Commands, hooks, CI and tests |  |
+| `docs/specs/deployment.md` | Settings, Render, running the built app | H1-H6 |

@@ -15,7 +15,9 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - There's no sign-up page. People are added in Supabase's dashboard.
 - A person is shown by their email address, and their initials come from the part before the @. Sample records show as added by "Sample data".
 - npm run seed works only on a local SQLite database and refuses Postgres. Supabase gets the sample data once, automatically, when the migrations first create its tables.
-- "Today" is the date in one team timezone, the same for everyone, set in render.yaml. It decides late deals, follow-ups and the monthly figures.
+- "Today" is the date in one team timezone, Asia/Kuala_Lumpur, the same for everyone, set in render.yaml. It decides late deals, follow-ups and the monthly figures.
+- There are two free Supabase projects: the live one, used only by Render, and a development one, used by .env on this computer.
+- Row level security is on for every table, so the publishable key can't read or change any data, and the build proves it.
 - The settings live in .env as DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 - Each organization, contact, deal and activity records who added it and who last changed it.
 - The end-to-end tests and ui-check sign in without anyone's real password and never touch Supabase. CI needs no secrets.
@@ -35,8 +37,8 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 ## Success criteria
 
 1. npm run check passes and never touches Supabase, with or without the settings in .env.
-2. Signed out, every page shows the sign-in screen and every API route refuses. Signed in, everything works as before.
+2. Signed out, every page shows the sign-in screen and every API route refuses, except the health check Render uses. Signed in, everything works as before.
 3. Every record and activity shows who added it.
 4. Search finds an organization, a contact and a deal by part of a name, in any case.
 5. The menu's theme choice is remembered, and System follows the device's setting.
-6. The built app runs on this computer the way Render runs it, signed in against Supabase.
+6. The built app runs on this computer the way Render runs it, signed in against the development Supabase project.

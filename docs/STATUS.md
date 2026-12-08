@@ -94,3 +94,7 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 ## Subagents (`subagents` branch)
 
 - `.claude/agents/reviewer.md` and `.claude/agents/ui-check.md` (see Commands in the spec). First runs: `reviewer` on commit `20c96e3` (no Important findings); `ui-check` on the Dashboard and Pipeline (no console errors; layout and contrast findings not yet fixed).
+
+## Sign-in, search and user menu (`multi-user` branch)
+
+- Intent and spec written (`accounts.md`, `search.md`, `deployment.md` and updates to other area files). Not built yet: the spec describes the product as it will be after the merge.

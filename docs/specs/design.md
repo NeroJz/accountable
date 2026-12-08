@@ -1,12 +1,12 @@
-# Design and dark mode
+# Design and theme
 
-## Dark mode
+## Theme
 
-- **M1** A toggle at the bottom of the icon rail, so on every page, switches between light and dark mode. It shows a moon in light mode and a sun in dark mode, and its label and tooltip say what a click does: "Dark mode" or "Light mode".
-- **M2** Light is the default. The choice is kept in the browser's localStorage, under `accountable-theme`, so it survives a refresh and a restart. It is not stored in the database. A missing or unknown value means light. The device's own setting is ignored.
-- **M3** The mode is applied before the first paint, so a user who chose dark never sees a flash of light.
-- **M4** Every screen follows the mode: pages, tables, forms, dialogs, dropdowns, error messages, charts and the board. The mode changes at once, without a reload, and without a request to the backend.
-- **M5** Light mode looks as it did before this feature, apart from the toggle and the contrast fixes in M6: `--ink-muted` (Midnight at 70%, was 60%), `--primary-text` (`#037A5A`, was `#04A57B`) and the new `--alert-text` (`#C41F4A`), which replaces `--alert` wherever Raspberry is used as text.
+- **M1** The user menu (U7) offers Light, Dark and System, and marks the one in use. System follows the device's setting, and changes with it while the app is open.
+- **M2** Light is the default. The choice (`light`, `dark` or `system`) is kept in the browser's localStorage, under `accountable-theme`, so it survives a refresh, a restart and signing out. It is not stored in the database, so it belongs to the browser, not the person. A missing or unknown value means light.
+- **M3** The theme is applied before the first paint, so nobody who sees dark gets a flash of light.
+- **M4** Every screen follows the mode: pages, tables, forms, dialogs, dropdowns, error messages, charts, the board, the top bar, search results, the user menu and the sign-in screen. The mode changes at once, without a reload, and without a request to the backend.
+- **M5** Light mode keeps the brand colours, apart from three contrast fixes (M6): `--ink-muted` (Midnight at 70%, was 60%), `--primary-text` (`#037A5A`, was `#04A57B`) and `--alert-text` (`#C41F4A`), which replaces `--alert` wherever Raspberry is used as text.
 - **M6** Both modes follow one contrast rule. Text on the page or a panel is at least 4.5:1. Chart segments, rings, bars and icons are at least 3:1 against the panel. Bold labels on stage and alert fills (tags, column headings, buttons) are at least 3:1, because the brand puts white text on Cerulean (3.96:1) and Raspberry (3.62:1). Stage and alert fills keep their hues; only text that would fall short uses a darker (light mode) or lighter (dark mode) shade (`--primary-text`, `--alert-text`), and in dark mode Negotiation uses a lighter blue.
 
 ## Visual design
@@ -20,7 +20,7 @@ Every colour is a token, defined once for each mode in `styles/tokens.css` (see 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#F0F4F5` | `#04232E` | Page background |
-| `--panel` | `#FFFFFF` | `#073B4C` Midnight | Panels, table, dialogs, the rail |
+| `--panel` | `#FFFFFF` | `#073B4C` Midnight | Panels, table, dialogs, dropdowns, the rail, the search box |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text |
 | `--ink-muted` | Midnight at 70% | Sea Mist at 70% | Secondary text, column headings |
 | `--line` | Midnight at 8% | Sea Mist at 10% | Row dividers inside tables only |
@@ -36,7 +36,7 @@ Every colour is a token, defined once for each mode in `styles/tokens.css` (see 
 | `--lost` | `#9CB1B7` (Midnight at 35% on white) | same | Lost |
 | `--card-lift` | `#FFFFFF` | `#0A3343` | A card while it is dragged |
 | `--tooltip-bg`, `--tooltip-ink` | `#073B4C`, `#FFFFFF` | `#CDD8DB`, `#073B4C` | Chart tooltips |
-| `--midnight` | `#073B4C` | same | Text and fills that stay Midnight in both modes: the rail mark, the active rail icon, primary button text, Qualified and Customer tags |
+| `--midnight` | `#073B4C` | same | Text and fills that stay Midnight in both modes: the rail mark, the active rail icon, primary button text, the user's initials, Qualified and Customer tags |
 | `--on-ink`, `--on-alert` | `#FFFFFF`, `#FFFFFF` | `#073B4C`, `#FFFFFF` | Text on an `--ink` fill (the chosen filter) and on an `--alert` fill |
 | `--tag-lead-bg`, `--tag-lead-ink` | `#118AB2` at 14%, `#0B6E8F` | `#2E9FC6` at 22%, `#8FD4EE` | Lead tag (4.9:1 light, 5.4:1 dark) |
 | `--act-note`, `--act-call`, `--act-email`, `--act-stage` (and `-bg` tints) | `#B07A00`, `#0B6E8F`, `#C2552F`, `#04A57B` | `#FFC145`, `#7FCDEA`, `#FA9F85`, `#06D6A0` | Activity icons (4.6:1 or better in dark) |
@@ -53,7 +53,7 @@ Panels have rounded corners, a soft shadow and no outline. No borders on one edg
 
 **Type.** Instrument Sans for headings and body: page titles 26px semibold, panel titles 15px semibold, body 14px. Instrument Serif in one place: italic, beside the Dashboard title, "Your sales, at a glance." JetBrains Mono for money, percentages, counts and dates, and for chart axes.
 
-**Layout.** A fixed icon rail 76px wide on the left, full height, in `--panel`, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A" (the same in both modes). Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are `--ink-muted`. At the bottom of the rail, apart from the section items, is the mode toggle (M1): a 48px item like the others, with a Lucide `Moon` or `Sun` icon and the label "Dark" or "Light" under it. It is never shown as the current item. The main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
+**Layout.** A fixed icon rail 76px wide on the left, full height, in `--panel`, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A" (the same in both modes). Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are `--ink-muted`. Right of the rail, across the full width, is a top bar 64px high on `--bg`, with no line, border or shadow of its own: the search box (see `search.md`) on the left and the user menu button (see `accounts.md`) on the right. It stays in place while the page scrolls. Below it, the main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
 
 **Forms and dialogs.** Radix dialogs on the `--overlay` colour, 520px wide, in `--panel`. Labels above fields; required fields marked. Primary action in Sea Green, delete in Raspberry. Errors in plain words under the field in `--alert-text`, such as "Enter a name".
 

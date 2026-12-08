@@ -7,4 +7,4 @@
 
 ## Visual design
 
-**Record pages.** A heading panel with the name, key facts and Edit and Delete buttons. Then two columns: linked records on the left (organization, contacts, deals as compact lists) and the timeline on the right with a "Log activity" button. Timeline entries have a coloured type icon on a vertical line; stage changes show both stage tags; follow-ups show their due date, in Raspberry when overdue, with a Done checkbox.
+**Record pages.** A heading panel with the name, key facts, "Added by" and the email address in `--ink-muted` (U11), and Edit and Delete buttons. Then two columns: linked records on the left (organization, contacts, deals as compact lists) and the timeline on the right with a "Log activity" button. Timeline entries have a coloured type icon on a vertical line and show who added them in `--ink-muted` beside the time; stage changes show both stage tags; follow-ups show their due date, in Raspberry when overdue, with a Done checkbox.
