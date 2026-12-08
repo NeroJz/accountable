@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today, and it is the source of truth.
+- `docs/spec.md`: read this first. It summarizes the whole product and indexes the area files.
+- `docs/specs/`: the detail, one file per area. Together with `docs/spec.md` it describes the product as it stands today, and is the source of truth. After `docs/spec.md`, read only the area files the current change touches.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards every change follows
 - `docs/STATUS.md`: what's done so far
@@ -12,8 +13,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Working on a change
 
-- Read only the current change's folder: `docs/changes/<branch_name>/` for the branch you are on (`git branch --show-current`). Don't read the folders of other changes; they are history, and `docs/spec.md` already reflects what they built.
-- When a change alters what the product does or how it's built, update `docs/spec.md` in the same change, so it keeps describing the product as it stands.
+- Read only the current change's folder: `docs/changes/<branch_name>/` for the branch you are on (`git branch --show-current`). Don't read the folders of other changes; they are history, and the spec already reflects what they built.
+- When a change alters what the product does or how it's built, update the files in `docs/specs/` it affects, and `docs/spec.md` if the summary or index changes, in the same change, so the spec keeps describing the product as it stands.
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Testing

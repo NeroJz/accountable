@@ -75,7 +75,8 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 
 ## Docs
 
-- `docs/spec.md`: the whole product as it stands today: problem, requirements and design.
+- `docs/spec.md`: a summary of the whole product with an index.
+- `docs/specs/`: the requirements and design, one file per area.
 - `docs/mockups/`: three design directions; C was chosen and written into the spec.
 - `docs/changes/mvp/`: the MVP's intent and plan (files, order of work in 12 phases, risks and proof).
 
