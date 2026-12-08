@@ -89,3 +89,7 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 - Hooks: a lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks over the staged changes (about 5 seconds; no tests). Claude Code hooks run `npm run check:quick` when the agent stops, sending a failure back once, and block any edit to `.env`.
 - CI: `.github/workflows/ci.yml` runs one `check` job on every push to any branch: gitleaks over the repo first, then `npm run check` with the runner's Google Chrome; on failure it uploads the Playwright report. Playwright writes an HTML report only when `CI` is set.
 - Improve step: `docs/IMPROVE.md` is run at Deploy, after the review fixes and before the merge, to turn repeated mistakes into rules or checks. `AGENTS.md` points to it.
+
+## Subagents (`subagents` branch)
+
+- `.claude/agents/reviewer.md` and `.claude/agents/ui-check.md` (see Commands in the spec). First runs: `reviewer` on commit `20c96e3` (no Important findings); `ui-check` on the Dashboard and Pipeline (no console errors; layout and contrast findings not yet fixed).

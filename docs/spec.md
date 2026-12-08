@@ -335,6 +335,7 @@ Root `package.json`, with `frontend/` as a workspace:
 - Hooks:
   - lefthook pre-commit (`lefthook.yml`, installed by `npm install`): formats the staged files and stages the result, then runs `npm run lint`, `npm run typecheck` and gitleaks over the staged changes. No tests.
   - Claude Code (`.claude/settings.json`, scripts in `.claude/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and a failure is sent back to it, at most once per stop; any edit to a `.env` file, by a file tool or a shell command naming it, is blocked.
+- Claude Code subagents (`.claude/agents/`), both on Haiku and neither changing code: `reviewer` reviews a branch against `docs/REVIEW.md` and reports findings by severity; `ui-check` screenshots each page of the running app with the Playwright MCP server, into the git-ignored `.playwright-mcp/`, and reports anything broken or off-brand.
 - CI (`.github/workflows/ci.yml`): on every push to any branch, one `check` job scans the repo with gitleaks first, then installs Node and uv and runs `npm run check` with the runner's Google Chrome. If it fails, it uploads the Playwright HTML report and traces. It uses no secrets.
 
 `docs/STATUS.md` lists the prerequisites (Node.js, uv, and Google Chrome for the end-to-end tests) and the one-time `npm install`. After that, everything works offline.
