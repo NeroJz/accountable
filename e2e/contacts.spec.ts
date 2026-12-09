@@ -9,7 +9,7 @@ test('add a lead, filter, search, sort, edit and delete', async ({ page }) => {
   await dialog.getByLabel('Name').fill('Quentin Blake')
   await dialog.getByLabel('Email').fill('quentin@example.com')
   await dialog.locator('#contact-org').click()
-  await page.getByPlaceholder('Search organizations').fill('Juniper')
+  await page.getByPlaceholder('Search organizations', { exact: true }).fill('Juniper')
   await page.getByRole('option', { name: /Juniper Hotels/ }).click()
   await expect(dialog.locator('#contact-status')).toHaveText(/Lead/)
   await dialog.getByRole('button', { name: 'Add contact' }).click()
@@ -26,9 +26,9 @@ test('add a lead, filter, search, sort, edit and delete', async ({ page }) => {
   await expect(row).toBeVisible()
   await filter.getByRole('radio', { name: 'All' }).click()
 
-  await page.getByLabel('Search contacts').fill('QUENTIN')
+  await page.getByLabel('Search contacts', { exact: true }).fill('QUENTIN')
   await expect(page.locator('tbody tr')).toHaveCount(1)
-  await page.getByLabel('Search contacts').fill('')
+  await page.getByLabel('Search contacts', { exact: true }).fill('')
 
   await page.getByRole('columnheader', { name: 'Organization' }).click()
   const orgs = await page.locator('tbody tr td:nth-child(2)').allInnerTexts()

@@ -18,6 +18,7 @@ export type Activity = {
   done: boolean
   from_stage: Stage | null
   to_stage: Stage | null
+  created_by: string
 }
 
 export type ActivityInput = {

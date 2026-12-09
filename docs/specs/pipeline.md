@@ -10,7 +10,7 @@
 - **P6** Dragging works with mouse and keyboard.
 - **P7** If saving a move fails, the card goes back and an error message shows.
 - **P8** Every column scrolls on its own, and its coloured heading always shows the count and totals.
-- **P9** When several people change card positions at the same moment (moving, adding or changing the stage of a deal), the backend saves the changes one at a time, so no two cards in a column share a position.
+- **P9** When several people change card positions at the same moment (moving, adding, deleting or changing the stage of a deal), the backend saves the changes one at a time, so no two cards in a column share a position.
 
 ## API
 

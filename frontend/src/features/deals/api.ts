@@ -17,6 +17,7 @@ export type Deal = {
   position: number
   furthest_stage: Stage
   created_at: string
+  created_by: string
   expected_revenue: number
   late: boolean
 }

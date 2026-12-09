@@ -8,8 +8,9 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, delete, insert, select, update
 
 from backend import clock
+from backend.auth import CurrentUser
 from backend.crm import stages
-from backend.crm.common import Name, get_or_404, refuse_nulls, require_link
+from backend.crm.common import Name, added, changed, get_or_404, refuse_nulls, require_link
 from backend.db import Conn, activities, contacts, deals
 
 router = APIRouter(prefix="/activities", tags=["activities"])
@@ -50,6 +51,7 @@ class Activity(BaseModel):
     done: bool
     from_stage: str | None
     to_stage: str | None
+    created_by: str
 
 
 def activities_query():
@@ -113,18 +115,20 @@ def _check_links(conn: Connection, contact_id: int | None, deal_id: int | None) 
 
 
 @router.post("", status_code=201, response_model=Activity)
-def create_activity(body: ActivityIn, conn: Conn):
+def create_activity(body: ActivityIn, conn: Conn, user: CurrentUser):
     _check_links(conn, body.contact_id, body.deal_id)
     values = body.model_dump()
     values["occurred_at"] = values["occurred_at"] or clock.now()
     new_id = conn.execute(
-        insert(activities).values(**values, created_at=clock.now()).returning(activities.c.id)
+        insert(activities)
+        .values(**added(values, user), created_at=clock.now())
+        .returning(activities.c.id)
     ).scalar_one()
     return _get(conn, new_id)
 
 
 @router.patch("/{activity_id}", response_model=Activity)
-def update_activity(activity_id: int, body: ActivityPatch, conn: Conn):
+def update_activity(activity_id: int, body: ActivityPatch, conn: Conn, user: CurrentUser):
     activity = _editable(conn, activity_id)
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "type", "description", "occurred_at", "done")
@@ -134,7 +138,11 @@ def update_activity(activity_id: int, body: ActivityPatch, conn: Conn):
         changes.get("deal_id", activity["deal_id"]),
     )
     if changes:
-        conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes))
+        conn.execute(
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changed(changes, user))
+        )
     return _get(conn, activity_id)
 
 

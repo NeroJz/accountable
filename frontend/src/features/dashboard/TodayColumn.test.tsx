@@ -51,6 +51,20 @@ test('a note shows its description, record and time', () => {
   expect(screen.getAllByText('1 Dec 2026, 10:00')).toHaveLength(2)
 })
 
+test('follow-ups and recent activity show who added each (U11)', () => {
+  const data = sampleDashboard({
+    follow_ups: { overdue: [], upcoming: [followUp({ created_by: 'sam@example.com' })] },
+    recent: [
+      sampleActivity({ created_by: 'Sample data' }),
+      stageChange({ created_by: 'jo@example.com' }),
+    ],
+  })
+  renderWithApp(<TodayColumn data={data} />)
+  expect(screen.getByText('Added by sam@example.com')).toBeInTheDocument()
+  expect(screen.getByText('Added by Sample data')).toBeInTheDocument()
+  expect(screen.getByText('Added by jo@example.com')).toBeInTheDocument()
+})
+
 test('says when there is nothing to do and nothing logged', () => {
   renderWithApp(<TodayColumn data={sampleDashboard()} />)
   expect(screen.getByText('Nothing overdue.')).toBeInTheDocument()

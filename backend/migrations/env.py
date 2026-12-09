@@ -11,6 +11,7 @@ def run_migrations(connection) -> None:
     context.configure(connection=connection, target_metadata=db.metadata, render_as_batch=True)
     with context.begin_transaction():
         context.run_migrations()
+        db.enable_row_level_security(connection)
 
 
 connection = config.attributes.get("connection")

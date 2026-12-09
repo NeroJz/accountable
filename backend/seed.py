@@ -1,5 +1,6 @@
 """Sample data, relative to today, with a fixed random seed. Run with `python -m backend.seed`."""
 
+import os
 import random
 from datetime import date, datetime, time, timedelta
 
@@ -141,6 +142,9 @@ def path_to(final: str, rng: random.Random) -> list[str]:
     return path_to(last_open, rng) + [final]
 
 
+SAMPLE = {"created_by": "Sample data", "updated_by": "Sample data"}
+
+
 def empty(conn: Connection) -> None:
     for table in (db.activities, db.deals, db.contacts, db.organizations):
         conn.execute(delete(table))
@@ -160,6 +164,7 @@ def seed(conn: Connection) -> None:
     activity_rows += follow_ups(open_deals, rng)
     for entry in activity_rows:
         entry["created_at"] = entry["occurred_at"]
+        entry |= SAMPLE
     conn.execute(insert(db.activities), activity_rows)
 
 
@@ -171,7 +176,12 @@ def insert_organizations(conn: Connection, rng: random.Random) -> list[int]:
             conn.execute(
                 insert(db.organizations)
                 .values(
-                    name=name, website=website, industry=industry, notes=None, created_at=created
+                    name=name,
+                    website=website,
+                    industry=industry,
+                    notes=None,
+                    created_at=created,
+                    **SAMPLE,
                 )
                 .returning(db.organizations.c.id)
             ).scalar_one()
@@ -200,6 +210,7 @@ def insert_contacts(
                 organization_id=org_id,
                 status=statuses[i % 3],
                 created_at=clock.now() - timedelta(days=rng.randint(30, 300)),
+                **SAMPLE,
             )
             .returning(db.contacts.c.id)
         ).scalar_one()
@@ -269,6 +280,7 @@ def insert_deals(
                 position=positions[stage],
                 furthest_stage=furthest_on(path),
                 created_at=at(created, rng),
+                **SAMPLE,
             )
             .returning(db.deals.c.id)
         ).scalar_one()
@@ -369,6 +381,9 @@ def close_day(today: date, months_back: int, rng: random.Random) -> date:
 
 
 def main() -> None:
+    """Reset a SQLite database to sample data. Any other database is refused and left alone (G2)."""
+    if db.engine.dialect.name != "sqlite" or not os.environ.get("DATABASE_URL"):
+        raise SystemExit("npm run seed only works on a SQLite DATABASE_URL. Nothing was changed.")
     db.migrate()
     with db.engine.begin() as conn:
         seed(conn)

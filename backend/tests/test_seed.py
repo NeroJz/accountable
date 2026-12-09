@@ -1,5 +1,6 @@
 from collections import Counter
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
@@ -21,7 +22,7 @@ def run_seed():
 
 
 def test_startup_fills_a_new_database(tmp_path):
-    db.use_database(tmp_path / "new.db")
+    db.use_database(f"sqlite:///{tmp_path / 'new.db'}")
     with TestClient(app):
         pass
     assert counts()[0] == 12
@@ -93,3 +94,25 @@ def test_reseeding_gives_the_same_counts():
     add_org("Extra")
     run_seed()
     assert counts() == first
+
+
+def test_every_sample_record_is_by_sample_data():
+    run_seed()
+    with db.engine.connect() as conn:
+        for table in (db.organizations, db.contacts, db.deals, db.activities):
+            rows = conn.execute(select(table.c.created_by, table.c.updated_by)).all()
+            assert rows
+            assert set(rows) == {("Sample data", "Sample data")}
+
+
+def test_the_seed_command_refuses_a_database_that_is_not_sqlite(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pw@localhost:5432/postgres")
+    db.use_database("postgresql://user:pw@localhost:5432/postgres")
+    monkeypatch.setattr(db, "migrate", lambda: pytest.fail("touched the database"))
+    with pytest.raises(SystemExit, match="SQLite"):
+        seed.main()
+
+
+def test_the_seed_command_fills_a_sqlite_database():
+    seed.main()
+    assert counts()[0] == 12

@@ -56,6 +56,8 @@ test('the deal page shows the deal’s figures and links', async () => {
   ).toBeInTheDocument()
   expect(screen.getByText('Proposal')).toBeInTheDocument()
   expect(screen.getByText('Late')).toBeInTheDocument()
+  expect(screen.getByText('Added by')).toBeInTheDocument()
+  expect(screen.getByText('jane.doe@example.com')).toBeInTheDocument()
   expect(fact('Value')).toHaveTextContent('$40,000')
   expect(fact('Probability')).toHaveTextContent('50%')
   expect(fact('Expected revenue')).toHaveTextContent('$20,000')

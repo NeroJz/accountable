@@ -9,6 +9,7 @@ export type Organization = {
   industry: string | null
   notes: string | null
   created_at: string
+  created_by: string
 }
 
 export type OrganizationRow = Organization & { contact_count: number; deal_count: number }

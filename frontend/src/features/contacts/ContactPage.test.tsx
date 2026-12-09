@@ -23,6 +23,7 @@ const deal: Deal = {
   position: 0,
   furthest_stage: 'negotiation',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   expected_revenue: 30000,
   late: true,
 }
@@ -37,6 +38,7 @@ const ann: ContactDetail = {
   organization_name: 'Atlas Freight',
   status: 'customer',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   organization: { id: 2, name: 'Atlas Freight' },
   deals: [
     deal,
@@ -78,6 +80,8 @@ test('shows the contact, their organization and their deals', async () => {
   renderPage()
   expect(await screen.findByRole('heading', { name: 'Ann Lee' })).toBeInTheDocument()
   expect(fact('Job title')).toHaveTextContent('Buyer')
+  expect(screen.getByText('Added by')).toBeInTheDocument()
+  expect(screen.getByText('jane.doe@example.com')).toBeInTheDocument()
   expect(within(fact('Organization')).getByRole('link')).toHaveAttribute('href', '/organizations/2')
   expect(within(fact('Email')).getByRole('link')).toHaveAttribute('href', 'mailto:ann@atlas.test')
   expect(fact('Phone')).toHaveTextContent('555-0100')

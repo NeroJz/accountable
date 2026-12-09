@@ -15,6 +15,7 @@ export type Contact = {
   organization_name: string | null
   status: Status
   created_at: string
+  created_by: string
 }
 
 export type ContactDetail = Contact & {

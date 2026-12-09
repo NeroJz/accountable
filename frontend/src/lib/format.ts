@@ -49,7 +49,38 @@ export function percent(part: number, whole: number): string {
   return whole ? `${Math.round((part / whole) * 100)}%` : '0%'
 }
 
-/** Today's date as YYYY-MM-DD in local time. */
-export function todayIso(): string {
-  return format(new Date(), 'yyyy-MM-dd')
+let teamZone = 'UTC'
+
+/** Set the team timezone (G8), from the backend's /me. */
+export function setTeamTimezone(zone: string) {
+  teamZone = zone
+}
+
+/** The team's clock now, as numeric parts. Never the browser's own zone. */
+function teamParts() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: teamZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date())
+  const get = (type: string) => parts.find((p) => p.type === type)!.value
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    time: `${get('hour')}:${get('minute')}`,
+  }
+}
+
+/** Today's date in the team timezone, as YYYY-MM-DD. */
+export function teamToday(): string {
+  return teamParts().date
+}
+
+/** The time now in the team timezone, as YYYY-MM-DDTHH:mm. */
+export function teamNow(): string {
+  const { date, time } = teamParts()
+  return `${date}T${time}`
 }

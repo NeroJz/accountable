@@ -34,6 +34,7 @@ export function OrganizationPage() {
               { label: 'Website', value: org.website },
               { label: 'Notes', value: org.notes },
             ]}
+            createdBy={org.created_by}
             onEdit={() => setEditing(true)}
             onDelete={() => setDeleting(true)}
           />

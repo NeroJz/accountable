@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 
 /** Render inside a fresh query client and router. */
-export function renderWithApp(ui: ReactNode) {
+export function renderWithApp(ui: ReactNode, path = '/') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
     </QueryClientProvider>,
   )
 }

@@ -11,7 +11,7 @@ test('add, search, sort, edit and delete a deal', async ({ page }) => {
 
   await dialog.getByLabel('Name').fill('Warehouse robotics pilot')
   await dialog.locator('#deal-org').click()
-  await page.getByPlaceholder('Search organizations').fill('Atlas')
+  await page.getByPlaceholder('Search organizations', { exact: true }).fill('Atlas')
   await page.getByRole('option', { name: /Atlas Freight/ }).click()
   await dialog.locator('#deal-contact').click()
   await page.locator('[cmdk-group]', { hasText: 'At Atlas Freight' }).getByRole('option').first().click()
@@ -23,9 +23,9 @@ test('add, search, sort, edit and delete a deal', async ({ page }) => {
   await expect(row).toContainText('New')
   await expect(row).toContainText('10%')
 
-  await page.getByLabel('Search deals').fill('robotics')
+  await page.getByLabel('Search deals', { exact: true }).fill('robotics')
   await expect(page.locator('tbody tr')).toHaveCount(1)
-  await page.getByLabel('Search deals').fill('')
+  await page.getByLabel('Search deals', { exact: true }).fill('')
 
   await page.getByRole('columnheader', { name: 'Value USD' }).click()
   const values = (await page.locator('tbody tr td:nth-child(5)').allInnerTexts()).map((v) => Number(v.replace(/[^0-9]/g, '')))
@@ -60,6 +60,7 @@ test('a hand-set probability wins over the stage default', async ({ page }) => {
 test('late deals show the Late tag', async ({ page }) => {
   await page.goto('/deals')
   const late = page.locator('tbody tr').filter({ has: page.locator('.tag.late') })
+  await expect(late.first()).toBeVisible()
   expect(await late.count()).toBeGreaterThanOrEqual(4)
   await expect(late.first().locator('.alert-text')).toBeVisible()
 })

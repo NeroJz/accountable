@@ -377,3 +377,25 @@ textarea.input {
   font-weight: 500;
   font-size: 13px;
 }
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 64px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--bg);
+}
+.topbar-search {
+  flex: 0 1 420px;
+  min-width: 0;
+}
+.topbar-menu {
+  display: flex;
+  align-items: center;
+}

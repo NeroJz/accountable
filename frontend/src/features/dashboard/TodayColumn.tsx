@@ -43,6 +43,7 @@ function FollowUp({ entry, overdue }: { entry: Activity; overdue: boolean }) {
       <div>
         <b>{entry.description}</b>
         <RecordLink entry={entry} />
+        <span className="small muted by">Added by {entry.created_by}</span>
       </div>
       <span className="d mono">{dayMonth(entry.follow_up_date!)}</span>
     </li>
@@ -108,6 +109,7 @@ export function TodayColumn({ data }: { data: Dashboard }) {
                     <StageBadge stage={entry.from_stage} /> → <StageBadge stage={entry.to_stage} />
                   </p>
                   <p className="w mono">{dateTime(entry.occurred_at)}</p>
+                  <p className="small muted">Added by {entry.created_by}</p>
                 </>
               ) : (
                 <>
@@ -117,6 +119,7 @@ export function TodayColumn({ data }: { data: Dashboard }) {
                     <span className="sep">·</span>
                     <span className="w mono">{dateTime(entry.occurred_at)}</span>
                   </p>
+                  <p className="small muted">Added by {entry.created_by}</p>
                 </>
               )}
             </div>

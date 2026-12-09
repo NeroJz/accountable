@@ -5,12 +5,13 @@ type Props = {
   title: string
   tags?: ReactNode
   facts: { label: string; value: ReactNode }[]
+  createdBy: string
   onEdit: () => void
   onDelete: () => void
 }
 
-/** The heading panel of a record page: name, key facts, Edit and Delete. */
-export function RecordHead({ title, tags, facts, onEdit, onDelete }: Props) {
+/** The heading panel of a record page: name, key facts, who added it (U11), Edit and Delete. */
+export function RecordHead({ title, tags, facts, createdBy, onEdit, onDelete }: Props) {
   return (
     <section className="panel record-head">
       <div className="record-title">
@@ -32,6 +33,10 @@ export function RecordHead({ title, tags, facts, onEdit, onDelete }: Props) {
             <dd>{fact.value ?? <span className="muted">Not set</span>}</dd>
           </div>
         ))}
+        <div>
+          <dt>Added by</dt>
+          <dd>{createdBy}</dd>
+        </div>
       </dl>
     </section>
   )

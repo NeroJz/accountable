@@ -17,6 +17,7 @@ const deal: Deal = {
   position: 0,
   furthest_stage: 'qualified',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   expected_revenue: 11500,
   late: false,
 }

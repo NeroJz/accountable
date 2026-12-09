@@ -8,10 +8,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import clock
+from backend.auth import CurrentUser
 from backend.crm import stages
 from backend.crm.activities import Activity, delete_orphan_activities, timeline
-from backend.crm.common import Name, get_or_404, refuse_nulls, require_link
-from backend.db import Conn, activities, contacts, deals, organizations
+from backend.crm.common import Name, added, changed, get_or_404, refuse_nulls, require_link
+from backend.db import Conn, activities, contacts, deals, lock_positions, organizations
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -59,6 +60,7 @@ class Deal(BaseModel):
     position: int
     furthest_stage: str
     created_at: datetime
+    created_by: str
     expected_revenue: float
     late: bool
 
@@ -130,7 +132,7 @@ def renumber(conn: Connection, stage: str) -> None:
         conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
 
 
-def change_stage(conn: Connection, deal: dict, new_stage: str, changes: dict) -> dict:
+def change_stage(conn: Connection, deal: dict, new_stage: str, changes: dict, user: str) -> dict:
     """Apply a stage change to the values being saved (R4, R5, Concern 7) and log it (A4).
 
     changes holds the values the user is saving; a probability or close date in it was set
@@ -143,6 +145,7 @@ def change_stage(conn: Connection, deal: dict, new_stage: str, changes: dict) ->
     changes["furthest_stage"] = stages.furthest_stage(deal["furthest_stage"], new_stage)
     conn.execute(
         insert(activities).values(
+            **added({}, user),
             type="stage_change",
             description=f"Moved from {stages.LABEL[deal['stage']]} to {stages.LABEL[new_stage]}",
             occurred_at=clock.now(),
@@ -161,7 +164,8 @@ def list_all_deals(conn: Conn):
 
 
 @router.post("", status_code=201, response_model=Deal)
-def create_deal(body: DealIn, conn: Conn):
+def create_deal(body: DealIn, conn: Conn, user: CurrentUser):
+    lock_positions(conn)
     require_link(conn, organizations, body.organization_id, "Organization")
     require_link(conn, contacts, body.contact_id, "Contact")
     values = body.model_dump()
@@ -172,7 +176,12 @@ def create_deal(body: DealIn, conn: Conn):
     furthest = body.stage if stages.is_open(body.stage) else "new"
     new_id = conn.execute(
         insert(deals)
-        .values(**values, position=-1, furthest_stage=furthest, created_at=clock.now())
+        .values(
+            **added(values, user),
+            position=-1,
+            furthest_stage=furthest,
+            created_at=clock.now(),
+        )
         .returning(deals.c.id)
     ).scalar_one()
     place(conn, new_id, body.stage, 0)
@@ -185,7 +194,7 @@ def read_deal(deal_id: int, conn: Conn):
 
 
 @router.patch("/{deal_id}", response_model=Deal)
-def update_deal(deal_id: int, body: DealPatch, conn: Conn):
+def update_deal(deal_id: int, body: DealPatch, conn: Conn, user: CurrentUser):
     deal = get_or_404(conn, deals, deal_id, "Deal")
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "name", "organization_id", "stage", "value", "probability")
@@ -193,9 +202,10 @@ def update_deal(deal_id: int, body: DealPatch, conn: Conn):
     require_link(conn, contacts, changes.get("contact_id"), "Contact")
     new_stage = changes.get("stage", deal["stage"])
     if new_stage != deal["stage"]:
-        changes = change_stage(conn, deal, new_stage, changes)
+        lock_positions(conn)
+        changes = change_stage(conn, deal, new_stage, changes, user)
     if changes:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes))
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changed(changes, user)))
     if new_stage != deal["stage"]:
         place(conn, deal_id, new_stage, 0)
         renumber(conn, deal["stage"])
@@ -203,12 +213,14 @@ def update_deal(deal_id: int, body: DealPatch, conn: Conn):
 
 
 @router.post("/{deal_id}/move", response_model=Deal)
-def move_deal(deal_id: int, body: Move, conn: Conn):
+def move_deal(deal_id: int, body: Move, conn: Conn, user: CurrentUser):
     """Move a deal to a stage and a place in its column. A stage change always applies the defaults."""
+    lock_positions(conn)
     deal = get_or_404(conn, deals, deal_id, "Deal")
+    changes = {}
     if body.stage != deal["stage"]:
-        changes = change_stage(conn, deal, body.stage, {})
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(stage=body.stage, **changes))
+        changes = change_stage(conn, deal, body.stage, {}, user) | {"stage": body.stage}
+    conn.execute(update(deals).where(deals.c.id == deal_id).values(**changed(changes, user)))
     place(conn, deal_id, body.stage, body.index)
     if body.stage != deal["stage"]:
         renumber(conn, deal["stage"])
@@ -228,6 +240,7 @@ def deal_delete_impact(deal_id: int, conn: Conn):
 
 @router.delete("/{deal_id}", status_code=204)
 def delete_deal(deal_id: int, conn: Conn):
+    lock_positions(conn)
     """Delete a deal, unlinking its activities, then drop activities left with no links (R8)."""
     deal = get_or_404(conn, deals, deal_id, "Deal")
     conn.execute(delete(deals).where(deals.c.id == deal_id))

@@ -16,7 +16,7 @@
 | `DATABASE_URL` | The database: Postgres on Supabase, or a SQLite file for tests | `.env`; Render |
 | `SUPABASE_URL` | The Supabase project's address | `.env`; Render |
 | `SUPABASE_PUBLISHABLE_KEY` | The key the browser signs in with. It is public by design | `.env`; Render |
-| `ACCOUNTABLE_TIMEZONE` | The team timezone (G8) | `Asia/Kuala_Lumpur` in `render.yaml`; unset, the computer's own zone |
+| `ACCOUNTABLE_TIMEZONE` | The team timezone (G8) | `Asia/Kuala_Lumpur` in `render.yaml`; unset, the computer's own zone, read from `/etc/localtime`, or UTC where that doesn't exist (Windows: set it) |
 
 All but the timezone are required. `.env` is ignored by git. `npm run dev`, `npm start` and `npm run seed` read it, the tests don't, and a variable already set in the environment wins over it.
 

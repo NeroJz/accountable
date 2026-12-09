@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # Node and npm come with Render's Python runtime, and uv is added because uv.lock exists.
+    # The frontend reads SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY while it is built.
+    buildCommand: npm ci --ignore-scripts --include=dev && npm run build && uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ACCOUNTABLE_TIMEZONE
+        value: Asia/Kuala_Lumpur
+      # Entered in Render's dashboard, never written here.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

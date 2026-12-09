@@ -24,7 +24,7 @@
 
 ## Data model
 
-There is no users table; accounts live in Supabase Auth. `organizations`, `contacts`, `deals` and `activities` each have `created_by` and `updated_by` (email address or "Sample data", required).
+There is no users table; accounts live in Supabase Auth. `organizations`, `contacts`, `deals` and `activities` each have `created_by` and `updated_by` (email address or "Sample data", required). Migration 0002 adds them with the default "Sample data" so existing rows get it. Postgres then drops the default; SQLite keeps it, because dropping it would rebuild the table and unlink its children. The app always supplies both, so the default is never used.
 
 ## API
 

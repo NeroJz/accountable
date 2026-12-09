@@ -4,7 +4,15 @@ import { expect, test, vi } from 'vitest'
 test('mounts the app into #root', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => new Promise(() => {})),
+    vi.fn((url: string) =>
+      url === '/api/me'
+        ? Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ email: 'a@b.c', timezone: 'UTC', today: '2026-12-05' }),
+          })
+        : new Promise(() => {}),
+    ),
   )
   const root = document.createElement('div')
   root.id = 'root'

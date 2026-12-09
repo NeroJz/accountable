@@ -20,6 +20,16 @@ OptionalText = Annotated[str | None, BeforeValidator(_blank_to_none)]
 """Optional text: blank is stored as null."""
 
 
+def added(values: dict, user: str) -> dict:
+    """Values for an insert, with who added it and who last changed it (U10)."""
+    return values | {"created_by": user, "updated_by": user}
+
+
+def changed(values: dict, user: str) -> dict:
+    """Values for an update, with who changed it (U10)."""
+    return values | {"updated_by": user}
+
+
 def get_or_404(conn: Connection, table: Table, record_id: int, label: str) -> dict:
     """One row as a dict, or a 404 naming what was not found."""
     row = conn.execute(select(table).where(table.c.id == record_id)).mappings().first()

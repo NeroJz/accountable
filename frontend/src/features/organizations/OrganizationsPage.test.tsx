@@ -15,6 +15,7 @@ const atlas: OrganizationRow = {
   industry: 'Logistics',
   notes: null,
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   contact_count: 4,
   deal_count: 1,
 }

@@ -29,11 +29,7 @@ test('Home is current only on the home page itself', () => {
   expect(screen.getByRole('link', { name: 'Pipeline' })).toHaveAttribute('href', '/pipeline')
 })
 
-test('the mode toggle sits after the section nav and is not a link', () => {
+test('the rail has no theme button; the theme lives in the user menu', () => {
   renderAt('/')
-  const toggle = screen.getByRole('button', { name: 'Dark mode' })
-  const nav = screen.getByRole('navigation', { name: 'Sections' })
-  expect(nav.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(nav).not.toContainElement(toggle)
-  expect(toggle).not.toHaveAttribute('aria-current')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })

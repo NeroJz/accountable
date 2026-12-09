@@ -15,6 +15,7 @@ export function sampleActivity(values: Partial<Activity> = {}): Activity {
     done: false,
     from_stage: null,
     to_stage: null,
+    created_by: 'jane.doe@example.com',
     ...values,
   }
 }

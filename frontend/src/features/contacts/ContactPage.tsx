@@ -53,6 +53,7 @@ export function ContactPage() {
                 value: contact.phone && <span className="mono">{contact.phone}</span>,
               },
             ]}
+            createdBy={contact.created_by}
             onEdit={() => setEditing(true)}
             onDelete={() => setDeleting(true)}
           />

@@ -1,0 +1,39 @@
+.avatar {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--midnight);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.avatar:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.user-menu {
+  min-width: 220px;
+}
+.user-menu-email,
+.user-menu-heading {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.user-menu-heading {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+.user-menu-line {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+.user-menu-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

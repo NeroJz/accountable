@@ -1,3 +1,4 @@
+import { DEMO_USER } from './env'
 import { expect, resetData, test } from './helpers'
 
 test.beforeEach(resetData)
@@ -17,9 +18,9 @@ test('add, search, sort, edit and delete an organization', async ({ page }) => {
   await expect(page.getByRole('row', { name: /Zephyr Robotics/ })).toBeVisible()
 
   await page.reload()
-  await page.getByLabel('Search organizations').fill('zephyr')
+  await page.getByLabel('Search organizations', { exact: true }).fill('zephyr')
   await expect(page.locator('tbody tr')).toHaveCount(1)
-  await page.getByLabel('Search organizations').fill('no such thing')
+  await page.getByLabel('Search organizations', { exact: true }).fill('no such thing')
   await expect(page.getByText('No matches')).toBeVisible()
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(page.locator('tbody tr')).toHaveCount(13)
@@ -57,7 +58,7 @@ test('deleting an organization warns about linked records and keeps them', async
   await expect(row).toHaveCount(0)
 
   await page.goto('/deals')
-  await page.getByLabel('Search deals').fill('Northwind')
+  await page.getByLabel('Search deals', { exact: true }).fill('Northwind')
   await expect(page.locator('tbody tr')).toHaveCount(Number(deals))
   await expect(page.locator('tbody tr').first()).toContainText('No organization')
 })
@@ -72,4 +73,18 @@ test('an organization page lists its contacts and deals', async ({ page }) => {
   await expect(deals.getByRole('link').first()).toBeVisible()
   await contacts.getByRole('link').first().click()
   await expect(page).toHaveURL(/\/contacts\/\d+/)
+})
+
+test('a record shows who added it: the signed-in user, or Sample data', async ({ page }) => {
+  await page.goto('/organizations')
+  await page.getByRole('button', { name: 'Add organization' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Added By Me Ltd')
+  await page.getByRole('dialog').getByRole('button', { name: 'Add organization' }).click()
+  await page.getByRole('row', { name: /Added By Me Ltd/ }).click()
+  const addedBy = page.locator('.facts div', { has: page.getByText('Added by', { exact: true }) })
+  await expect(addedBy).toContainText(DEMO_USER.email)
+
+  await page.goto('/organizations')
+  await page.getByRole('row', { name: /Northwind Traders/ }).click()
+  await expect(page.locator('.facts div', { has: page.getByText('Added by', { exact: true }) })).toContainText('Sample data')
 })

@@ -18,6 +18,7 @@ const ann: Contact = {
   organization_name: 'Atlas Freight',
   status: 'customer',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
 }
 const bo: Contact = {
   ...ann,

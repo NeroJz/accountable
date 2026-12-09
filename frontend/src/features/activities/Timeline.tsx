@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { dateTime, longDate, todayIso } from '../../lib/format'
+import { dateTime, longDate, teamToday } from '../../lib/format'
 import { ConfirmDelete } from '../../ui/ConfirmDelete'
 import { StageBadge } from '../deals/StageBadge'
 import { ActivityForm, type LogContext } from './ActivityForm'
@@ -16,7 +16,7 @@ export function Timeline({ entries, context }: Props) {
   const [editing, setEditing] = useState<Activity | null>(null)
   const [deleting, setDeleting] = useState<Activity | null>(null)
   const remove = useDeleteActivity()
-  const today = todayIso()
+  const today = teamToday()
 
   return (
     <section className="panel timeline-panel">
@@ -49,6 +49,8 @@ export function Timeline({ entries, context }: Props) {
                 )}
                 <p className="small muted">
                   <span className="mono">{dateTime(entry.occurred_at)}</span>
+                  <span className="sep">·</span>
+                  Added by {entry.created_by}
                   {context.kind === 'contact' && entry.deal_id && (
                     <>
                       <span className="sep">·</span>

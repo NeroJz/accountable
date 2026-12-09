@@ -23,6 +23,7 @@ const deal: Deal = {
   position: 0,
   furthest_stage: 'negotiation',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   expected_revenue: 30000,
   late: true,
 }
@@ -34,6 +35,7 @@ const atlas: OrganizationDetail = {
   industry: 'Logistics',
   notes: null,
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
   contacts: [
     { id: 3, name: 'Ann Lee', job_title: 'Buyer', email: 'ann@atlas.test', status: 'customer' },
     { id: 4, name: 'Bo Chen', job_title: null, email: null, status: 'lead' },
@@ -77,6 +79,8 @@ test('shows the organization with its contacts and deals', async () => {
   renderPage()
   expect(await screen.findByRole('heading', { name: 'Atlas Freight' })).toBeInTheDocument()
   expect(screen.getByText('Logistics')).toBeInTheDocument()
+  expect(screen.getByText('Added by')).toBeInTheDocument()
+  expect(screen.getByText('jane.doe@example.com')).toBeInTheDocument()
   expect(screen.getByText('atlas.test')).toBeInTheDocument()
 
   const contacts = panel('Contacts')

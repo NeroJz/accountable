@@ -7,7 +7,9 @@ import {
   money,
   moneyShort,
   percent,
-  todayIso,
+  setTeamTimezone,
+  teamNow,
+  teamToday,
 } from './format'
 
 test('money in whole dollars with the currency sign', () => {
@@ -37,8 +39,21 @@ test('percent of a whole', () => {
   expect(percent(5, 0)).toBe('0%')
 })
 
-test('today as YYYY-MM-DD in local time', () => {
-  vi.useFakeTimers({ now: new Date(2026, 11, 5, 23, 30) })
-  expect(todayIso()).toBe('2026-12-05')
+// 23:30 UTC on 5 Dec is 07:30 on 6 Dec in Kuala Lumpur and 15:30 on 5 Dec in Los Angeles.
+test('the team date and time use the set zone, not the browser or UTC', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-05T23:30:00Z') })
+  setTeamTimezone('Asia/Kuala_Lumpur')
+  expect(teamToday()).toBe('2026-12-06')
+  expect(teamNow()).toBe('2026-12-06T07:30')
+  setTeamTimezone('America/Los_Angeles')
+  expect(teamToday()).toBe('2026-12-05')
+  expect(teamNow()).toBe('2026-12-05T15:30')
+  vi.useRealTimers()
+})
+
+test('midnight is 00:00, not 24:00', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-05T16:00:00Z') })
+  setTeamTimezone('Asia/Kuala_Lumpur')
+  expect(teamNow()).toBe('2026-12-06T00:00')
   vi.useRealTimers()
 })

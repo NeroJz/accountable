@@ -69,6 +69,7 @@ export function DealPage() {
                 ),
               },
             ]}
+            createdBy={deal.created_by}
             onEdit={() => setEditing(true)}
             onDelete={() => setDeleting(true)}
           />

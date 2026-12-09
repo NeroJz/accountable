@@ -17,6 +17,7 @@ export function sampleDeal(overrides: Partial<Deal> = {}): Deal {
     position: 0,
     furthest_stage: 'proposal',
     created_at: '2026-11-01T09:00:00',
+    created_by: 'jane.doe@example.com',
     expected_revenue: 20000,
     late: false,
     ...overrides,

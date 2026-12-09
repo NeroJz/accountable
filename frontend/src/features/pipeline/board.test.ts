@@ -27,6 +27,7 @@ function deal(
     position,
     furthest_stage: 'new',
     created_at: '2026-11-01T09:00:00',
+    created_by: 'jane.doe@example.com',
     expected_revenue: (value * probability) / 100,
     late: false,
   }

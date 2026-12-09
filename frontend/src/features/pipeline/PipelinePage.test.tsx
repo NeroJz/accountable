@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { todayIso } from '../../lib/format'
+import { teamToday } from '../../lib/format'
 import { renderWithApp } from '../../test-utils'
 import type { Deal } from '../deals/api'
 import { ApiFailure, sampleDeal, sentBodies, stubApi } from '../deals/testing'
@@ -66,7 +66,7 @@ const cloud = sampleDeal({
   stage: 'won',
   value: 50000,
   probability: 100,
-  close_date: todayIso(),
+  close_date: teamToday(),
   expected_revenue: 50000,
 })
 const audit = sampleDeal({ id: 4, name: 'Data audit', stage: 'lost', value: 5000, probability: 0 })

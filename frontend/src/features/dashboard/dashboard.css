@@ -1,7 +1,7 @@
 .dashboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  min-height: 100vh;
+  min-height: calc(100vh - 64px);
 }
 
 .kband {
@@ -200,8 +200,8 @@
 
 .today {
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 64px;
+  height: calc(100vh - 64px);
   overflow-y: auto;
   background: var(--panel);
   box-shadow: var(--shadow);
@@ -240,6 +240,9 @@
 }
 .task b {
   font-weight: 500;
+  display: block;
+}
+.task .by {
   display: block;
 }
 .task .box {

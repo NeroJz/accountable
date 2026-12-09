@@ -45,6 +45,17 @@ test('on a contact, an entry links to its deal', () => {
   expect(screen.queryByRole('link', { name: 'Ann Lee' })).not.toBeInTheDocument()
 })
 
+test('each entry shows who added it (U11)', () => {
+  renderWithApp(
+    <Timeline
+      entries={[entry({ id: 1 }), entry({ id: 2, created_by: 'Sample data' })]}
+      context={contactContext}
+    />,
+  )
+  expect(screen.getByText(/Added by jane.doe@example.com/)).toBeInTheDocument()
+  expect(screen.getByText(/Added by Sample data/)).toBeInTheDocument()
+})
+
 test('on a deal, an entry links to its contact', () => {
   renderWithApp(<Timeline entries={[entry({})]} context={dealContext} />)
   expect(screen.getByRole('link', { name: 'Ann Lee' })).toHaveAttribute('href', '/contacts/3')

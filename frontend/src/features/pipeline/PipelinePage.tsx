@@ -23,7 +23,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { todayIso } from '../../lib/format'
+import { teamToday } from '../../lib/format'
 import { Money } from '../../ui/Money'
 import { moveDeal, useDeals, type Deal } from '../deals/api'
 import { DealForm } from '../deals/DealForm'
@@ -45,7 +45,7 @@ import './pipeline.css'
 export function PipelinePage() {
   const { data, error } = useDeals()
   const queryClient = useQueryClient()
-  const today = todayIso()
+  const today = teamToday()
   const [override, setOverride] = useState<Board | null>(null)
   const [activeId, setActiveId] = useState<number | null>(null)
   const [saveError, setSaveError] = useState('')

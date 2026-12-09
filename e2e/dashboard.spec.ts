@@ -1,4 +1,4 @@
-import { dollars, expect, resetData, test } from './helpers'
+import { accessToken, dollars, expect, resetData, test } from './helpers'
 
 test.beforeEach(resetData)
 
@@ -15,7 +15,7 @@ test('the app lands on the Dashboard with figures, charts and the Today column f
   await expect(page.locator('.recharts-pie-sector')).toHaveCount(4)
   await expect(page.locator('.recharts-funnel-trapezoid')).toHaveCount(5)
 
-  const api = await (await request.get('/api/dashboard')).json()
+  const api = await (await request.get('/api/dashboard', { headers: { Authorization: `Bearer ${await accessToken(request)}` } })).json()
   const band = page.getByRole('region', { name: 'Headline figures' })
   expect(dollars(await band.locator('.k').nth(0).locator('.v').innerText())).toBe(api.headline.open_value)
   expect(dollars(await band.locator('.k').nth(1).locator('.v').innerText())).toBe(Math.round(api.headline.expected_revenue))
@@ -31,6 +31,7 @@ test('marking a follow-up done removes it', async ({ page }) => {
   await page.goto('/')
   const today = page.getByRole('complementary', { name: 'Today' })
   const overdue = today.locator('.task.over')
+  await expect(overdue.first()).toBeVisible()
   const before = await overdue.count()
   const text = await overdue.first().locator('b').innerText()
   await overdue.first().getByRole('checkbox').check()

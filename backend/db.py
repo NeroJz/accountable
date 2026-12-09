@@ -23,11 +23,23 @@ from sqlalchemy import (
     Text,
     create_engine,
     event,
+    inspect,
+    text,
 )
+from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parent.parent
 
 metadata = MetaData()
+
+
+def _who() -> list[Column]:
+    """created_by and updated_by: an email address, or "Sample data"."""
+    return [
+        Column("created_by", String, nullable=False),
+        Column("updated_by", String, nullable=False),
+    ]
+
 
 organizations = Table(
     "organizations",
@@ -38,6 +50,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", Text),
     Column("created_at", DateTime, nullable=False),
+    *_who(),
 )
 
 contacts = Table(
@@ -51,6 +64,7 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("status", String, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_who(),
 )
 
 deals = Table(
@@ -67,6 +81,7 @@ deals = Table(
     Column("position", Integer, nullable=False),
     Column("furthest_stage", String, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_who(),
 )
 
 activities = Table(
@@ -81,36 +96,50 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    *_who(),
 )
 
 
-def db_path() -> Path:
-    """The database file: ACCOUNTABLE_DB, or data/accountable.db."""
-    return Path(os.environ.get("ACCOUNTABLE_DB", ROOT / "data" / "accountable.db"))
+def create_db_engine(url: str) -> Engine:
+    """An engine for a SQLite or Postgres URL. SQLite gets its folder created and foreign keys on."""
+    parsed = make_url(url)
+    if parsed.drivername == "postgresql":
+        parsed = parsed.set(drivername="postgresql+psycopg")
+    new_engine = create_engine(parsed)
+    if parsed.get_backend_name() == "sqlite":
+        if parsed.database:
+            Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
 
-
-def create_db_engine(path: Path) -> Engine:
-    """An engine for the SQLite file at path, with its folder created and foreign keys on for each connection."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    new_engine = create_engine(f"sqlite:///{path}")
-
-    @event.listens_for(new_engine, "connect")
-    def _foreign_keys_on(dbapi_connection, _record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+        @event.listens_for(new_engine, "connect")
+        def _foreign_keys_on(dbapi_connection, _record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
 
     return new_engine
 
 
-engine = create_db_engine(db_path())
+# Until startup checks the settings (H5) this may be an unused in-memory placeholder.
+engine = create_db_engine(os.environ.get("DATABASE_URL") or "sqlite://")
 
 
-def use_database(path: Path) -> None:
-    """Point the app at another database file (used by tests)."""
+def use_database(url: str) -> None:
+    """Point the app at another database (used by tests)."""
     global engine
     engine.dispose()
-    engine = create_db_engine(path)
+    engine = create_db_engine(url)
+
+
+POSITION_LOCK = 7_001
+
+
+def lock_positions(conn: Connection) -> None:
+    """Make changes to deal positions take turns (P9): a Postgres advisory lock until the transaction ends.
+
+    SQLite has one writer at a time already, so it needs nothing.
+    """
+    if conn.dialect.name == "postgresql":
+        conn.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": POSITION_LOCK})
 
 
 def migrate() -> bool:
@@ -130,3 +159,15 @@ def connection():
 
 
 Conn = Annotated[Connection, Depends(connection)]
+
+
+def enable_row_level_security(conn: Connection) -> None:
+    """On Postgres, turn row level security on for every table, with no policies.
+
+    Supabase's own web API then reads and changes nothing. The backend connects as the tables'
+    owner, which row level security does not limit.
+    """
+    if conn.dialect.name != "postgresql":
+        return
+    for name in inspect(conn).get_table_names():
+        conn.execute(text(f'ALTER TABLE "{name}" ENABLE ROW LEVEL SECURITY'))

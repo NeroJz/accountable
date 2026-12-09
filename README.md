@@ -18,6 +18,21 @@ _If you're looking at this in VS Code or Cursor, right-click `README.md` in the 
 - `AGENTS.md`: the instructions your coding agent reads at the start of each session.
 - `community_contributions/`: work shared by students, added by pull request.
 
+## Running Accountable
+
+You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/). Run `npm install` once.
+
+- `npm run dev:test`: the app at http://localhost:5183 with sample data and a local stand-in for sign-in. Sign in as `demo@example.com` with `demo-password`. It needs no `.env` and no internet.
+- `npm test`: every test. `npm run check` adds formatting, lint, types and secret checks. Neither touches Supabase.
+
+To run against real Supabase, make a free project for development (sign-ups off, one user added in its dashboard), copy `.env.example` to `.env` and fill it in. Then:
+
+- `npm run dev`: the app at http://127.0.0.1:5173.
+- `npm run build`, then `npm start`: the built app from FastAPI on port 8000, the way Render runs it.
+- `npm run seed`: resets a SQLite `DATABASE_URL` to sample data. It refuses Postgres.
+
+To deploy, make a second Supabase project for the live team, then create a Render Blueprint from `render.yaml` and enter `DATABASE_URL` (the session pooler string), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Render. `docs/specs/deployment.md` has the details.
+
 ## Key links
 
 - The slides for every day and the two PDF handouts: [my Google Drive folder](https://drive.google.com/drive/folders/1ar40RuSIJxJC5CJavHsEDE8CECqEZrC1?usp=sharing)

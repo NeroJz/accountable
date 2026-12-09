@@ -97,4 +97,27 @@ Tests updated for both (1 pytest added, 1 pytest and 1 Vitest changed). `npm tes
 
 ## Sign-in, search and user menu (`multi-user` branch)
 
-- Intent and spec written (`accounts.md`, `search.md`, `deployment.md` and updates to other area files). Not built yet: the spec describes the product as it will be after the merge.
+Built following `docs/changes/multi-user/plan.md`, all three phases.
+
+- Backend: `settings.py` (H5), `DATABASE_URL` for SQLite or Postgres, `auth.py` (token check against the JWKS, `CurrentUser`, `GET /api/me`), the team clock (G8), `created_by` and `updated_by` on every record (migration 0002), the position lock (P9), row level security after migrations on Postgres, serving `frontend/dist` with the app fallback (H1), and a seed that refuses non-SQLite (G2). 119 pytest tests at 98%.
+- Frontend: sign-in screen and gate, top bar, search box (matching in the browser), user menu with Light, Dark and System, "Added by" on record pages, timelines and the Today column, team time through `teamToday` and `teamNow`. 261 Vitest tests.
+- Tooling: `npm run dev:test` (port 5183, SQLite and a stand-in for Supabase Auth in `e2e/standin.ts`), `build`, `start`, `seed`, `render.yaml`, `.env.example`, README. 44 Playwright tests. `npm run check` was green before the last CSS tweak below.
+
+Checked by hand against the development Supabase project: `npm run build` then `npm start` created the tables with row level security on for all five, `alembic_version` included, and seeded once (12 organizations, 36 contacts, 46 deals, 128 activities). A restart left the counts unchanged. `npm run seed` refused the Postgres URL. No `order_by` uses a nullable date, and the seed sets no ids, so those two Postgres risks don't apply.
+
+Not yet checked by hand (needs the user):
+
+- Supabase's own web API, called with the publishable key signed out and signed in, returns no rows and changes nothing.
+- Two card moves at the same moment leave no shared positions (needs two real clients on Postgres).
+- Signing in with a real Supabase user in the browser, and `npm run check` with a bogus settings file (agents can't edit it).
+- Deploying to Render.
+
+Deviations from the plan:
+
+- Migration 0002 adds the columns with a default and drops it only on Postgres. Dropping it on SQLite rebuilds the table, and a test showed that set every contact's organization to null.
+- Migration 0002 and the columns landed in step 4 with Part B, not step 1, because routers can't stamp a user until `CurrentUser` exists.
+- The e2e seed test runs `uv run python -m backend.seed`, not `npm run seed`: `uv run --env-file` fails when the file is missing, and `npm run check` must pass without one.
+- The position lock also covers deleting a deal. With no `ACCOUNTABLE_TIMEZONE`, the zone is read from `/etc/localtime`, else UTC.
+- Added `lib/queryClient.ts` so signing out can clear the cache.
+
+`ui-check` (signed in and out, both themes, 1280px): nothing broken. Fixed: the sign-in mark vanished in dark. Left alone because they predate this change or follow the spec: "Late" text tight against the pipeline card edge; white follow-up checkboxes in dark timelines; dark dropdowns the same colour as the panels under them; the brand skill says black dark panels where the spec says Midnight.

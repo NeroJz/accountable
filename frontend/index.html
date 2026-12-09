@@ -6,8 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <script>
-      document.documentElement.dataset.theme =
-        localStorage.getItem('accountable-theme') === 'dark' ? 'dark' : 'light'
+      var theme = localStorage.getItem('accountable-theme')
+      var dark =
+        theme === 'dark' ||
+        (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     </script>
   </head>
   <body>

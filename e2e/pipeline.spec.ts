@@ -39,7 +39,7 @@ test('dragging a card to another column changes stage and probability, and the t
   await save
 
   await page.goto('/deals')
-  await page.getByLabel('Search deals').fill(name)
+  await page.getByLabel('Search deals', { exact: true }).fill(name)
   const row = page.getByRole('row').filter({ hasText: name })
   await expect(row.getByText('Negotiation')).toBeVisible()
   await expect(row.getByText('75%')).toBeVisible()
@@ -88,7 +88,7 @@ test('"Add deal" in a column starts the deal at that stage', async ({ page }) =>
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Name').fill('Column-made deal')
   await dialog.locator('#deal-org').click()
-  await page.getByPlaceholder('Search organizations').fill('Granite')
+  await page.getByPlaceholder('Search organizations', { exact: true }).fill('Granite')
   await page.getByRole('option', { name: /Granite Works/ }).click()
   await dialog.getByLabel('Value (USD)').fill('12000')
   await expect(dialog.locator('#deal-stage')).toHaveText(/Proposal/)
@@ -108,6 +108,7 @@ test('late cards stand out', async ({ page }) => {
 test('a failed save puts the card back and says so', async ({ page, consoleProblems }) => {
   await page.route('**/api/deals/*/move', (route) => route.fulfill({ status: 500, body: '{}' }))
   await page.goto('/pipeline')
+  await expect(cards(page, 'New').first()).toBeVisible()
   const name = (await cardNames(page, 'New'))[0]
   await drag(page, cards(page, 'New').first(), cards(page, 'Won').first())
   await expect(page.getByRole('alert')).toContainText("Couldn't save the move")

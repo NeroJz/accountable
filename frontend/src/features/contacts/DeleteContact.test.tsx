@@ -17,6 +17,7 @@ const contact: Contact = {
   organization_name: null,
   status: 'lead',
   created_at: '2026-11-01T09:00:00',
+  created_by: 'jane.doe@example.com',
 }
 
 test('renders nothing without a contact', () => {

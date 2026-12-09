@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { todayIso } from '../../lib/format'
+import { teamToday } from '../../lib/format'
 import { Dialog } from '../../ui/Dialog'
 import { EntityPicker, type PickerGroup } from '../../ui/EntityPicker'
 import { Field, SelectField, TextInput } from '../../ui/fields'
@@ -117,7 +117,7 @@ function FormBody({ deal, stage, onDone }: { deal?: Deal; stage: Stage; onDone: 
   const changeStage = (next: Stage) => {
     const changes: Partial<FormState> = { stage: next }
     if (!touched.probability) changes.probability = String(PROBABILITY[next])
-    if (!isOpen(next) && !touched.close_date) changes.close_date = todayIso()
+    if (!isOpen(next) && !touched.close_date) changes.close_date = teamToday()
     set(changes)
   }
 

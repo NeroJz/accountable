@@ -1,5 +1,5 @@
-import { format } from 'date-fns'
 import { useState, type FormEvent } from 'react'
+import { teamNow } from '../../lib/format'
 import { Dialog } from '../../ui/Dialog'
 import { Field, Segmented, TextArea, TextInput } from '../../ui/fields'
 import { useSaveActivity, type Activity, type ActivityInput } from './api'
@@ -49,7 +49,7 @@ function FormBody({
   const [form, setForm] = useState({
     type: (activity?.type ?? 'note') as ActivityInput['type'],
     description: activity?.description ?? '',
-    occurred_at: (activity?.occurred_at ?? format(new Date(), "yyyy-MM-dd'T'HH:mm")).slice(0, 16),
+    occurred_at: (activity?.occurred_at ?? teamNow()).slice(0, 16),
     follow_up_date: activity?.follow_up_date ?? '',
   })
   const [linkContact, setLinkContact] = useState(true)

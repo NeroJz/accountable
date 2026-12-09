@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { todayIso } from '../../lib/format'
+import { teamToday } from '../../lib/format'
 import { renderWithApp } from '../../test-utils'
 import { DealForm } from './DealForm'
 import { ApiFailure, sampleDeal, sentBodies, stubApi } from './testing'
@@ -111,7 +111,7 @@ test('changing the stage applies its probability, and Won sets today as the clos
   expect(screen.getByLabelText('Probability (%)')).toHaveValue(25)
   await choose(/^Stage/, 'Won')
   expect(screen.getByLabelText('Probability (%)')).toHaveValue(100)
-  expect(screen.getByLabelText('Close date')).toHaveValue(todayIso())
+  expect(screen.getByLabelText('Close date')).toHaveValue(teamToday())
 })
 
 test('a probability and close date set by hand stay when the stage changes', async () => {

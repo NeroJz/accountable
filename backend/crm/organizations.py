@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy import delete, func, insert, select, update
 
 from backend import clock
-from backend.crm.common import Name, OptionalText, get_or_404, refuse_nulls
+from backend.auth import CurrentUser
+from backend.crm.common import Name, OptionalText, added, changed, get_or_404, refuse_nulls
 from backend.crm.deals import Deal, list_deals
 from backend.db import Conn, contacts, deals, organizations
 
@@ -35,6 +36,7 @@ class Organization(BaseModel):
     industry: str | None
     notes: str | None
     created_at: datetime
+    created_by: str
 
 
 class OrganizationRow(Organization):
@@ -81,10 +83,10 @@ def list_organizations(conn: Conn):
 
 
 @router.post("", status_code=201, response_model=Organization)
-def create_organization(body: OrganizationIn, conn: Conn):
+def create_organization(body: OrganizationIn, conn: Conn, user: CurrentUser):
     new_id = conn.execute(
         insert(organizations)
-        .values(**body.model_dump(), created_at=clock.now())
+        .values(**added(body.model_dump(), user), created_at=clock.now())
         .returning(organizations.c.id)
     ).scalar_one()
     return get_or_404(conn, organizations, new_id, "Organization")
@@ -105,12 +107,16 @@ def get_organization(org_id: int, conn: Conn):
 
 
 @router.patch("/{org_id}", response_model=Organization)
-def update_organization(org_id: int, body: OrganizationPatch, conn: Conn):
+def update_organization(org_id: int, body: OrganizationPatch, conn: Conn, user: CurrentUser):
     get_or_404(conn, organizations, org_id, "Organization")
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "name")
     if changes:
-        conn.execute(update(organizations).where(organizations.c.id == org_id).values(**changes))
+        conn.execute(
+            update(organizations)
+            .where(organizations.c.id == org_id)
+            .values(**changed(changes, user))
+        )
     return get_or_404(conn, organizations, org_id, "Organization")
 
 

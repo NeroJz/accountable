@@ -8,8 +8,17 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from backend import clock
+from backend.auth import CurrentUser
 from backend.crm.activities import Activity, delete_orphan_activities, timeline
-from backend.crm.common import Name, OptionalText, get_or_404, refuse_nulls, require_link
+from backend.crm.common import (
+    Name,
+    OptionalText,
+    added,
+    changed,
+    get_or_404,
+    refuse_nulls,
+    require_link,
+)
 from backend.crm.deals import Deal, list_deals
 from backend.db import Conn, activities, contacts, deals, organizations
 
@@ -46,6 +55,7 @@ class Contact(BaseModel):
     organization_name: str | None
     status: Status
     created_at: datetime
+    created_by: str
 
 
 class OrganizationRef(BaseModel):
@@ -84,11 +94,11 @@ def list_contacts(conn: Conn, status: Status | None = None):
 
 
 @router.post("", status_code=201, response_model=Contact)
-def create_contact(body: ContactIn, conn: Conn):
+def create_contact(body: ContactIn, conn: Conn, user: CurrentUser):
     require_link(conn, organizations, body.organization_id, "Organization")
     new_id = conn.execute(
         insert(contacts)
-        .values(**body.model_dump(), created_at=clock.now())
+        .values(**added(body.model_dump(), user), created_at=clock.now())
         .returning(contacts.c.id)
     ).scalar_one()
     return _get(conn, new_id)
@@ -108,13 +118,15 @@ def get_contact(contact_id: int, conn: Conn):
 
 
 @router.patch("/{contact_id}", response_model=Contact)
-def update_contact(contact_id: int, body: ContactPatch, conn: Conn):
+def update_contact(contact_id: int, body: ContactPatch, conn: Conn, user: CurrentUser):
     get_or_404(conn, contacts, contact_id, "Contact")
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "name", "status")
     require_link(conn, organizations, changes.get("organization_id"), "Organization")
     if changes:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes))
+        conn.execute(
+            update(contacts).where(contacts.c.id == contact_id).values(**changed(changes, user))
+        )
     return _get(conn, contact_id)
 
 

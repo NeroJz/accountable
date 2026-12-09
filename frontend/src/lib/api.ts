@@ -1,3 +1,5 @@
+import { accessToken, signOut } from './auth'
+
 /** An error from the API, with the message the backend gave. */
 export class ApiError extends Error {
   status: number
@@ -20,11 +22,16 @@ export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
+  const token = await accessToken()
+  const headers: Record<string, string> = {}
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   const response = await fetch(`/api${path}`, {
     method: options.method ?? 'GET',
-    headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   })
+  if (response.status === 401) await signOut()
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     throw new ApiError(response.status, messageFrom(body.detail))

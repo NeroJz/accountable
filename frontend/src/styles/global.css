@@ -71,6 +71,9 @@ h2 {
 .app.with-today {
   grid-template-columns: 76px minmax(0, 1fr) 360px;
 }
+.app-body {
+  min-width: 0;
+}
 .main {
   padding: 26px 30px 40px;
   display: flex;
@@ -156,14 +159,6 @@ h2 {
 }
 .rail-item.active {
   color: var(--ink);
-}
-.rail-toggle {
-  margin-top: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  font-family: inherit;
-  cursor: pointer;
 }
 .rail-item.active .icon {
   background: var(--primary);
