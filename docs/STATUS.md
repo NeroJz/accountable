@@ -11,18 +11,18 @@ You need, installed once:
 Then, in this folder:
 
 1. `npm install` (once, needs the internet)
-2. `npm run dev`, then open http://127.0.0.1:5173
+2. `npm run dev:test`, then open http://localhost:5183 and sign in as `demo@example.com` with `demo-password`. It uses sample data and works offline.
 
-After the first run everything works offline.
+To run against Supabase instead, copy `.env.example` to `.env`, fill it in with a development project, then `npm run dev` and open http://127.0.0.1:5173. This needs the internet.
 
 Other commands:
 
-- `npm run seed` resets the data to fresh sample data
+- `npm run seed` resets a SQLite database to fresh sample data; it refuses Postgres
 - `npm test` runs the backend, frontend and end-to-end tests, using a database of their own
 - `npm run check` runs formatting, lint, type and secret checks, then `npm test`; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting
 - gitleaks must be installed for the checks (`brew install gitleaks`)
 
-Your data lives in `data/accountable.db`.
+With `npm run dev` your data lives in the Postgres database named in `.env`.
 
 ## Progress
 
@@ -101,8 +101,7 @@ Built following `docs/changes/multi-user/plan.md`, all three phases.
 
 - Backend: `settings.py` (H5), `DATABASE_URL` for SQLite or Postgres, `auth.py` (token check against the JWKS, `CurrentUser`, `GET /api/me`), the team clock (G8), `created_by` and `updated_by` on every record (migration 0002), the position lock (P9), row level security after migrations on Postgres, serving `frontend/dist` with the app fallback (H1), and a seed that refuses non-SQLite (G2). 119 pytest tests at 98%.
 - Frontend: sign-in screen and gate, top bar, search box (matching in the browser), user menu with Light, Dark and System, "Added by" on record pages, timelines and the Today column, team time through `teamToday` and `teamNow`. 261 Vitest tests.
-- Tooling: `npm run dev:test` (port 5183, SQLite and a stand-in for Supabase Auth in `e2e/standin.ts`), `build`, `start`, `seed`, `render.yaml`, `.env.example`, README. 44 Playwright tests. `npm run check` was green before the last CSS tweak below.
-
+- Tooling: `npm run dev:test` (port 5183, SQLite and a stand-in for Supabase Auth in `e2e/standin.ts`), `build`, `start`, `seed`, `render.yaml`, `.env.example`, README. 44 Playwright tests.
 Checked by hand against the development Supabase project: `npm run build` then `npm start` created the tables with row level security on for all five, `alembic_version` included, and seeded once (12 organizations, 36 contacts, 46 deals, 128 activities). A restart left the counts unchanged. `npm run seed` refused the Postgres URL. No `order_by` uses a nullable date, and the seed sets no ids, so those two Postgres risks don't apply.
 
 Not yet checked by hand (needs the user):
@@ -123,3 +122,11 @@ Deviations from the plan:
 `ui-check` (signed in and out, both themes, 1280px): nothing broken. Fixed: the sign-in mark vanished in dark. Then fixed in this change at the user's request: the "Late" date now wraps in narrow pipeline cards; follow-up checkboxes in timelines are drawn by the app, so they are not white in dark; the revenue note reads "Up 12% on Nov" / "Down 12% on Nov". Decision: dark panels stay Midnight, and the brand skill now says Midnight instead of black. Left alone: the Negotiation blue is close to New's in dark.
 
 Review fixes (`reviewer`, Important findings), each reproduced by a test first: a deal edit now takes the position lock before reading the deal; the query cache is cleared however a session ends; unreachable signing keys answer 503, not 401. The review's nits are not fixed.
+
+Improve step: no mistake had happened twice, so no rule was added. Seen once, to watch for:
+
+- A value was read before the lock that protects it (deal edit).
+- Cleanup ran on only one of the ways a state ends (cache cleared on the sign-out button only).
+- A broad `except` turned an outage into "not signed in" (`PyJWTError`).
+- This file still described how to run the app as it was before the change.
+- The brand skill and `docs/specs/design.md` disagreed on the dark panel colour.
