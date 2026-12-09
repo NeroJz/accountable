@@ -1,3 +1,7 @@
+from sqlalchemy import update
+
+from backend.crm import deals as deals_api
+from backend.db import deals
 from backend.tests.conftest import add_contact, add_deal
 from backend.tests.test_deals import stage_changes
 
@@ -86,3 +90,15 @@ def test_order_survives_a_fresh_read(client):
 
 def test_move_unknown_deal_is_404(client):
     assert client.post("/api/deals/99/move", json={"stage": "new", "index": 0}).status_code == 404
+
+
+def test_a_stage_edit_sees_a_move_that_committed_while_it_waited_for_the_lock(client, monkeypatch):
+    make_columns()
+
+    def other_move_commits_first(conn):
+        conn.execute(update(deals).where(deals.c.name == "A").values(stage="proposal"))
+
+    monkeypatch.setattr(deals_api, "lock_positions", other_move_commits_first)
+    deal = deal_id(client, "A")
+    client.patch(f"/api/deals/{deal}", json={"stage": "negotiation"})
+    assert [e["description"] for e in stage_changes(deal)] == ["Moved from Proposal to Negotiation"]

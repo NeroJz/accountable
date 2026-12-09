@@ -32,7 +32,10 @@ def signing_key(token: str, supabase_url: str):
 def current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> str:
-    """The email in a valid access token, or a 401. Nothing else in the request names the user."""
+    """The email in a valid access token, or a 401 (503 if the signing keys can't be fetched).
+
+    Nothing else in the request names the user.
+    """
     unauthorized = HTTPException(401, "Not signed in", headers={"WWW-Authenticate": "Bearer"})
     if credentials is None:
         raise unauthorized
@@ -46,6 +49,8 @@ def current_user(
             issuer=f"{config.supabase_url}/auth/v1",
             options={"require": ["exp", "iss", "aud", "email"]},
         )
+    except jwt.PyJWKClientConnectionError as error:
+        raise HTTPException(503, "Can't reach the sign-in service. Try again.") from error
     except jwt.PyJWTError as error:
         raise unauthorized from error
     return claims["email"]

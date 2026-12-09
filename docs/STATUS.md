@@ -121,3 +121,5 @@ Deviations from the plan:
 - Added `lib/queryClient.ts` so signing out can clear the cache.
 
 `ui-check` (signed in and out, both themes, 1280px): nothing broken. Fixed: the sign-in mark vanished in dark. Then fixed in this change at the user's request: the "Late" date now wraps in narrow pipeline cards; follow-up checkboxes in timelines are drawn by the app, so they are not white in dark; the revenue note reads "Up 12% on Nov" / "Down 12% on Nov". Decision: dark panels stay Midnight, and the brand skill now says Midnight instead of black. Left alone: the Negotiation blue is close to New's in dark.
+
+Review fixes (`reviewer`, Important findings), each reproduced by a test first: a deal edit now takes the position lock before reading the deal; the query cache is cleared however a session ends; unreachable signing keys answer 503, not 401. The review's nits are not fixed.

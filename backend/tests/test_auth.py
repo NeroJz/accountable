@@ -4,7 +4,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
+from jwt import PyJWKClientConnectionError
 
+from backend import auth
 from backend.main import app
 from backend.tests.conftest import ISSUER, TODAY, USER, make_token
 
@@ -104,3 +106,11 @@ def test_me_returns_email_timezone_and_today(client, monkeypatch):
 
 def test_the_issuer_is_the_projects_auth_address():
     assert ISSUER.endswith("/auth/v1")
+
+
+def test_unreachable_signing_keys_are_a_503_so_nobody_is_signed_out(client, monkeypatch):
+    def unreachable(_token, _url):
+        raise PyJWKClientConnectionError("offline")
+
+    monkeypatch.setattr(auth, "signing_key", unreachable)
+    assert client.get("/api/organizations").status_code == 503

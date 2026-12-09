@@ -195,6 +195,7 @@ def read_deal(deal_id: int, conn: Conn):
 
 @router.patch("/{deal_id}", response_model=Deal)
 def update_deal(deal_id: int, body: DealPatch, conn: Conn, user: CurrentUser):
+    lock_positions(conn)
     deal = get_or_404(conn, deals, deal_id, "Deal")
     changes = body.model_dump(exclude_unset=True)
     refuse_nulls(changes, "name", "organization_id", "stage", "value", "probability")
@@ -202,7 +203,6 @@ def update_deal(deal_id: int, body: DealPatch, conn: Conn, user: CurrentUser):
     require_link(conn, contacts, changes.get("contact_id"), "Contact")
     new_stage = changes.get("stage", deal["stage"])
     if new_stage != deal["stage"]:
-        lock_positions(conn)
         changes = change_stage(conn, deal, new_stage, changes, user)
     if changes:
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**changed(changes, user)))

@@ -47,11 +47,17 @@ export async function accessToken(): Promise<string | undefined> {
   return data.session?.access_token
 }
 
-/** The current session: undefined while loading, null when signed out. */
+/**
+ * The current session: undefined while loading, null when signed out. However the session ends,
+ * the data the page had loaded is dropped (U8).
+ */
 export function useSession(): Session | null | undefined {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   useEffect(() => {
-    const { data } = supabase().auth.onAuthStateChange((_event, next) => setSession(next))
+    const { data } = supabase().auth.onAuthStateChange((event, next) => {
+      if (event === 'SIGNED_OUT') queryClient.clear()
+      setSession(next)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
   return session

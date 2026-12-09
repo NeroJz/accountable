@@ -62,3 +62,11 @@ test('the session hook stops listening when it unmounts', async () => {
   act(() => setSession(null))
   expect(result.current?.user.email).toBe('tester@example.com')
 })
+
+test('a session that ends by itself clears the query cache (U8)', async () => {
+  const { result } = renderHook(() => useSession())
+  await waitFor(() => expect(result.current).not.toBeUndefined())
+  queryClient.setQueryData(['me'], { email: 'tester@example.com' })
+  act(() => setSession(null))
+  expect(queryClient.getQueryData(['me'])).toBeUndefined()
+})

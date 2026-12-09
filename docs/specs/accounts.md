@@ -6,10 +6,10 @@
 - **U2** People are added in Supabase's dashboard, and new sign-ups stay turned off in both Supabase projects (H6). Everyone who can sign in can see and change everything: there are no roles or permissions.
 - **U3** A wrong email or password shows "Wrong email or password". If the sign-in service can't be reached, the screen says "Can't reach the sign-in service. Try again."
 - **U4** The sign-in lasts across a refresh and a browser restart, and renews itself. When it can't be renewed, or the backend refuses it, the sign-in screen returns.
-- **U5** Every API route except `GET /api/health` answers 401 without a valid token.
+- **U5** Every API route except `GET /api/health` answers 401 without a valid token. If the keys that check a token can't be fetched, it answers 503 instead, so nobody is signed out by an outage.
 - **U6** The backend takes the user from the token it has checked, never from anything else in the request.
 - **U7** A button showing the user's initials, at the right of the top bar on every page, opens a menu: the user's email address, the theme choice (M1) and "Sign out".
-- **U8** "Sign out" ends the sign-in in this browser only, drops the data the page had loaded and shows the sign-in screen.
+- **U8** "Sign out" ends the sign-in in this browser only, drops the data the page had loaded and shows the sign-in screen. A sign-in that ends any other way (it can't be renewed, or another tab signed out) drops the data too.
 - **U9** A person is shown by their email address. Their initials are the first letters of the first two parts of what comes before the @, split at dots, underscores, hyphens and plus signs, in capitals: `jane.doe@example.com` is JD and `sam@example.com` is S.
 - **U10** Each organization, contact, deal and activity records who added it and who last changed it, as email addresses. Adding sets both. Editing a record, moving a deal on the board and marking a follow-up done set the second. Other cards renumbered by a move, and records unlinked by a delete (R8), keep theirs. A stage-change entry is added by the person who changed the stage.
 - **U11** Each organization, contact and deal page shows "Added by" and the email address in its heading panel. Each activity shows who added it, in timelines and in the dashboard's Today column. Who last changed a record is stored but not shown.
