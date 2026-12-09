@@ -120,4 +120,4 @@ Deviations from the plan:
 - The position lock also covers deleting a deal. With no `ACCOUNTABLE_TIMEZONE`, the zone is read from `/etc/localtime`, else UTC.
 - Added `lib/queryClient.ts` so signing out can clear the cache.
 
-`ui-check` (signed in and out, both themes, 1280px): nothing broken. Fixed: the sign-in mark vanished in dark. Left alone because they predate this change or follow the spec: "Late" text tight against the pipeline card edge; white follow-up checkboxes in dark timelines; dark dropdowns the same colour as the panels under them; the brand skill says black dark panels where the spec says Midnight.
+`ui-check` (signed in and out, both themes, 1280px): nothing broken. Fixed: the sign-in mark vanished in dark. Then fixed in this change at the user's request: the "Late" date now wraps in narrow pipeline cards; follow-up checkboxes in timelines are drawn by the app, so they are not white in dark; the revenue note reads "Up 12% on Nov" / "Down 12% on Nov". Decision: dark panels stay Midnight, and the brand skill now says Midnight instead of black. Left alone: the Negotiation blue is close to New's in dark.

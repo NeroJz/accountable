@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- **D1** Four headline figures in one band: open pipeline value (with a bar split by stage), expected revenue (with its share of open value), revenue won this month (with the change on last month, month to date), and deals won this month (with lost this month and won last month).
+- **D1** Four headline figures in one band: open pipeline value (with a bar split by stage), expected revenue (with its share of open value), revenue won this month (with the change on last month, month to date, worded "Up 12% on Nov" or "Down 12% on Nov"), and deals won this month (with lost this month and won last month).
 - **D2** A line chart of revenue won per month over the last 12 months, including this one, by close date of Won deals, with the 12-month total.
 - **D3** A bar chart of deals won and lost per month over the same 12 months.
 - **D4** A pipeline visual: a donut of open value by stage, with the open value and expected revenue in its middle, and a legend giving each stage's count, value and expected revenue.

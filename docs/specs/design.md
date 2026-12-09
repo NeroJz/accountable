@@ -15,7 +15,7 @@ The brand guidelines come first. The reference is mockup C: `docs/mockups/c-dash
 
 **Tokens**
 
-Every colour is a token, defined once for each mode in `styles/tokens.css` (see Theme). Light is the default and keeps its brand colours; only three tokens changed for contrast (M5). Dark follows the brand skill: page `#04232E`, Midnight panels and cards, Sea Mist ink.
+Every colour is a token, defined once for each mode in `styles/tokens.css` (see Theme). Light is the default and keeps its brand colours; only three tokens changed for contrast (M5). Dark follows the brand skill: page `#04232E`, Midnight panels and cards, Sea Mist ink. The brand skill once said black panels; Midnight was chosen on purpose, and the skill now says so too.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -54,6 +54,8 @@ Panels have rounded corners, a soft shadow and no outline. No borders on one edg
 **Type.** Instrument Sans for headings and body: page titles 26px semibold, panel titles 15px semibold, body 14px. Instrument Serif in one place: italic, beside the Dashboard title, "Your sales, at a glance." JetBrains Mono for money, percentages, counts and dates, and for chart axes.
 
 **Layout.** A fixed icon rail 76px wide on the left, full height, in `--panel`, with a soft shadow. At the top, the Accountable mark: a Midnight rounded square with a Sea Green "A" (the same in both modes). Below it, one 48px item per section with a Lucide icon and a short label under it: Home, Pipeline, Deals, Contacts, Orgs. The current item is a Sea Green rounded square with Midnight icon; the others are `--ink-muted`. Right of the rail, across the full width, is a top bar 64px high on `--bg`, with no line, border or shadow of its own: the search box (see `search.md`) on the left and the user menu button (see `accounts.md`) on the right. It stays in place while the page scrolls. Below it, the main area has a page heading row (title on the left; figures, search and the Add button on the right) and a 20px grid of panels.
+
+**Checkboxes.** Follow-up checkboxes (timeline and Today column) are drawn by the app, not the browser: 2px `--box-border` outline on `--panel`, Sea Green when ticked, Raspberry outline when overdue. A native checkbox would be a bright white square in dark mode.
 
 **Forms and dialogs.** Radix dialogs on the `--overlay` colour, 520px wide, in `--panel`. Labels above fields; required fields marked. Primary action in Sea Green, delete in Raspberry. Errors in plain words under the field in `--alert-text`, such as "Enter a name".
 

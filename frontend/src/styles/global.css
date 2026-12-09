@@ -329,15 +329,28 @@ h2 {
   cursor: pointer;
 }
 .follow-up input {
-  accent-color: var(--primary-text);
+  appearance: none;
   width: 15px;
   height: 15px;
+  margin: 0;
+  border-radius: 5px;
+  border: 2px solid var(--box-border);
+  background: var(--panel);
+  cursor: pointer;
+}
+.follow-up input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.follow-up input:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
 }
 .follow-up.overdue {
   color: var(--alert-text);
 }
 .follow-up.overdue input {
-  accent-color: var(--alert);
+  border-color: var(--alert);
 }
 .follow-up.done {
   color: var(--ink-muted);

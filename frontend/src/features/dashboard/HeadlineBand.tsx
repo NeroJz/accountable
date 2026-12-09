@@ -67,14 +67,14 @@ export function HeadlineBand({ data }: { data: Dashboard }) {
           ) : change < 0 ? (
             <>
               <b className="alert-text">
-                {Math.round(-change * 100)}% below {lastMonth}
+                Down {Math.round(-change * 100)}% on {lastMonth}
               </b>{' '}
               · month to date
             </>
           ) : (
             <>
               <b className="primary-text">
-                {Math.round(change * 100)}% above {lastMonth}
+                Up {Math.round(change * 100)}% on {lastMonth}
               </b>{' '}
               · month to date
             </>

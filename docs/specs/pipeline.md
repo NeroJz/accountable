@@ -23,7 +23,7 @@
 **Pipeline.** A heading row: "Pipeline" on the left; open deals, open value, expected revenue (in `--primary-text`) and "+ Add deal" on the right. Below it, a slim panel with a rounded bar split by each open stage's share of open value, and the hint "Drag a card to change its stage or its place". Then six equal columns, each a `--panel` panel:
 - The column heading is filled with the stage colour and its ink: the stage name in bold, the count in a small pill, the total value in Mono 18px, and the expected revenue (or "Last 12 months" / "Not counted") under it.
 - Cards sit inside the column on `--bg`, 10px radius, no shadow: the deal name in semibold 13px, the organization muted, the probability ring top right, and the value and close date ("8 Apr '27") on the bottom line.
-- A late card is tinted Raspberry at 8% and shows "Late · 28 Nov" in `--alert-text`.
+- A late card is tinted Raspberry at 8% and shows "Late · 28 Nov" in `--alert-text`. When the value and the date don't fit on one line in a narrow card, the date wraps to its own line, never past the card edge.
 - Won and Lost show "N more below" when the column scrolls.
 - Each column ends with a dashed "+ Add deal" button.
 - While dragging, the card takes the `--card-lift` colour, lifts with a larger shadow and tilts slightly, and the drop spot shows as a Sea Green tinted gap.

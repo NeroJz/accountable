@@ -31,12 +31,12 @@ test('shows the open pipeline, expected revenue and deals won', () => {
 
 test('revenue above last month to date', () => {
   renderHeadline({ revenue_this_month: 15000, revenue_last_month_to_date: 10000 })
-  expect(screen.getByText('50% above Nov')).toBeInTheDocument()
+  expect(screen.getByText('Up 50% on Nov')).toBeInTheDocument()
 })
 
 test('revenue below last month to date', () => {
   renderHeadline({ revenue_this_month: 7500, revenue_last_month_to_date: 10000 })
-  expect(screen.getByText('25% below Nov')).toBeInTheDocument()
+  expect(screen.getByText('Down 25% on Nov')).toBeInTheDocument()
 })
 
 test('nothing won by this day last month', () => {
